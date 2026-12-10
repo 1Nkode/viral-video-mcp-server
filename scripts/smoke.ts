@@ -11,6 +11,8 @@ import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotoc
 const EXPECTED_TOOLS = [
   "viral_analyze_script",
   "viral_build_edit_plan",
+  "viral_council_convene",
+  "viral_council_verdict",
   "viral_generate_hooks",
   "viral_get_guide",
   "viral_get_niche_playbook",
@@ -97,10 +99,39 @@ async function exercise(client: Client, label: string) {
   const invalid = await client.callTool({ name: "viral_get_niche_playbook", arguments: { niche: "gaming" } });
   assert.equal(invalid.isError, true, `${label}: invalid niche rejected`);
 
+  const convene = await client.callTool({
+    name: "viral_council_convene",
+    arguments: { video: "Hook: Este café no debería estar bueno. Luego preparo un latte de arándanos.", niche: "comida", platform: "reels", goal: "seguidores", include_client: true, response_format: "json" }
+  });
+  const cv = convene.structuredContent as { perfiles: { id: string }[] };
+  assert.equal(cv.perfiles.length, 9, `${label}: council has 9 personas with client`);
+  assert.ok(cv.perfiles.some(p => p.id === "cocinero_con_prisa"), `${label}: niche persona present`);
+  assert.equal(cv.perfiles.at(-1)?.id, "algoritmo", `${label}: algorithm last`);
+
+  const verdict = await client.callTool({
+    name: "viral_council_verdict",
+    arguments: {
+      niche: "comida",
+      goal: "seguidores",
+      response_format: "json",
+      votes: [
+        { persona_id: "scroller_impaciente", para_scroll: 8, se_queda: 7, accion: 6, confianza: 8 },
+        { persona_id: "fan_del_nicho", para_scroll: 5, se_queda: 4, accion: 3, confianza: 6, objecion: "Ya he visto este latte", mejora: "Enseña un truco que nadie hace" },
+        { persona_id: "cocinero_con_prisa", para_scroll: 7, se_queda: 6, accion: 7, confianza: 7, mejora: "Pon las cantidades en pantalla" },
+        { persona_id: "algoritmo", para_scroll: 7, se_queda: 6, accion: 5, confianza: 7 },
+        { persona_id: "inventado", para_scroll: 1, se_queda: 1, accion: 1, confianza: 1 }
+      ]
+    }
+  });
+  const vd = verdict.structuredContent as { potencial: number; veredicto: string; mejoras_prioritarias: { persona: string }[]; perfiles_desconocidos: string[] };
+  assert.ok(vd.potencial > 40 && vd.potencial < 80, `${label}: plausible potential (${vd.potencial})`);
+  assert.equal(vd.mejoras_prioritarias[0].persona, "Fan del nicho", `${label}: heaviest persona's fix first`);
+  assert.deepEqual(vd.perfiles_desconocidos, ["inventado"], `${label}: unknown persona reported`);
+
   const { resources } = await client.listResources();
   assert.ok(resources.length >= 16, `${label}: resources listed`);
   const { prompts } = await client.listPrompts();
-  assert.deepEqual(prompts.map(p => p.name).sort(), ["crear_video_viral", "revisar_mi_video"], `${label}: prompts`);
+  assert.deepEqual(prompts.map(p => p.name).sort(), ["consejo_de_audiencia", "crear_video_viral", "revisar_mi_video"], `${label}: prompts`);
 }
 
 // stdio

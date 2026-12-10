@@ -14,11 +14,13 @@ Es la **capa de conocimiento**: no edita vídeos, no guarda datos y no llama a s
 | `viral_analyze_script` | Puntúa un guion o transcripción (0–100): hook, duración, muletillas, bucles, revelación temprana |
 | `viral_build_edit_plan` | Plan de edición Hook–Progresión–Clímax con cortes al beat (si das el BPM) |
 | `viral_prepublish_checklist` | Checklist de 14 puntos con puntuación ponderada |
+| `viral_council_convene` | Convoca el **consejo de audiencia**: 8–9 perfiles (scroller impaciente, fan del nicho, novato, el que comparte, escéptico, comprador, un perfil propio del nicho, el cliente/marca y el algoritmo) que juzgan el vídeo desde su punto de vista |
+| `viral_council_verdict` | Junta los votos del consejo en un veredicto ponderado según el objetivo (alcance, seguidores, ventas o cliente): potencial 0–100, publicar/ajustar/rehacer, punto más débil y mejoras por prioridad |
 | `viral_get_guide` | Secciones de la guía: reglas, HPC, ritmo, estilos, animación, color, audio, exportación, Blender, IA |
 
 Nichos: `comida`, `fitness`, `vlog`, `historias`, `educacion`, `anuncios_app`. Plataformas: `tiktok`, `reels`, `shorts`.
 
-También incluye **recursos** (`viral://guia/...`, `viral://nicho/...`) y dos **prompts**: `crear_video_viral` y `revisar_mi_video`.
+También incluye **recursos** (`viral://guia/...`, `viral://nicho/...`) y tres **prompts**: `crear_video_viral`, `revisar_mi_video` y `consejo_de_audiencia`.
 
 ## Publicarlo (gratis) en Cloudflare Workers
 

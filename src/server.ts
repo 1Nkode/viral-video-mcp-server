@@ -11,6 +11,7 @@ import {
   recommendLength,
   scoreChecklist
 } from "./analysis.js";
+import { councilVerdict, getPersonas, GOAL_LABELS, GOALS, RUBRIC, type Persona } from "./council.js";
 import {
   CHECKLIST,
   GUIDE_TOPICS,
@@ -24,7 +25,7 @@ import {
 } from "./knowledge.js";
 
 export const SERVER_NAME = "viral-video-mcp-server";
-export const SERVER_VERSION = "1.0.0";
+export const SERVER_VERSION = "1.1.0";
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
@@ -291,6 +292,133 @@ Example: "Mi vídeo no tiene subtítulos y el hook dura 4 s" -> subtitulos=false
     async ({ topic }) => ({ content: [{ type: "text", text: GUIDES[topic] }] })
   );
 
+
+  // ---------------------------------------------------------------- consejo de audiencia
+
+  const goalSchema = z.enum(GOALS).default("alcance")
+    .describe("Objetivo del vídeo: alcance (vistas), seguidores, ventas o cliente (dejar contenta a una marca). Cambia cuánto pesa cada perfil");
+
+  const personaMarkdown = (p: Persona, goal: (typeof GOALS)[number]) =>
+    [
+      `### ${p.nombre} \`${p.id}\` · peso ${p.pesos[goal]}`,
+      `${p.quien_es}`,
+      `- **Le engancha:** ${p.le_engancha.join("; ")}`,
+      `- **Le hace irse:** ${p.le_hace_irse.join("; ")}`,
+      `- **Se pregunta:** ${p.pregunta_clave}`,
+      `- **Acción que mide:** ${p.accion_que_mide}`
+    ].join("\n");
+
+  server.registerTool(
+    "viral_council_convene",
+    {
+      title: "Convocar el consejo de audiencia",
+      description: `Convene an audience council (in Spanish) to judge a video idea, script or finished cut from several viewer and client perspectives: impatient scroller, niche fan, curious newbie, sharer, skeptic commenter, potential buyer, a niche-specific viewer, optionally the paying client/brand, and the algorithm.
+
+Returns each persona's profile (what hooks them, what makes them leave, the question they ask, the action they measure, and how much they weigh for the chosen goal) plus the 4-point rubric and the debate procedure. YOU then answer in character as each persona, run one debate round, and pass every persona's scores to viral_council_verdict for the weighted verdict.
+Example: "Que el consejo revise mi guion de TikTok de recetas para conseguir seguidores" -> video=<guion>, niche="comida", platform="tiktok", goal="seguidores".`,
+      inputSchema: z.strictObject({
+        video: z.string().min(10).max(20_000)
+          .describe("Lo que se evalúa: idea, guion, transcripción o descripción plano a plano del vídeo, incluido el primer frame y el texto en pantalla"),
+        niche: nicheSchema,
+        platform: platformSchema,
+        goal: goalSchema,
+        include_client: z.boolean().default(false).describe("Incluir el perfil del cliente o marca que paga el vídeo"),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ video, niche, platform, goal, include_client, response_format }) => {
+      const personas = getPersonas(niche, include_client);
+      const data = {
+        nicho: niche,
+        plataforma: platform,
+        objetivo: goal,
+        video,
+        perfiles: personas,
+        rubrica: RUBRIC,
+        procedimiento: [
+          "Ronda 1: cada perfil reacciona en primera persona en 2–3 frases y puntúa la rúbrica (1–10).",
+          "Ronda 2: debate breve; los dos perfiles con más peso y peor nota discuten el punto en el que más discrepan.",
+          "Cada perfil da una objeción concreta y una mejora concreta (qué cambiar exactamente y dónde).",
+          "Llama a viral_council_verdict con todas las puntuaciones para el veredicto ponderado."
+        ]
+      };
+      return reply(response_format, data, () =>
+        [
+          `# Consejo de audiencia · ${PLAYBOOKS[niche].nombre} · ${platform} · objetivo: ${GOAL_LABELS[goal]}`,
+          "",
+          "Responde como cada uno de estos perfiles, en primera persona y con su forma de pensar. Sé duro: el objetivo es encontrar fallos antes de publicar.",
+          "",
+          ...personas.map(p => personaMarkdown(p, goal)),
+          "",
+          "## Rúbrica (cada perfil puntúa del 1 al 10)",
+          ...Object.entries(RUBRIC).map(([k, v]) => `- \`${k}\`: ${v.replace(/^1–10: /u, "")}`),
+          "",
+          "## Procedimiento",
+          ...data.procedimiento.map((s, i) => `${i + 1}. ${s}`),
+          "",
+          "## Vídeo a evaluar",
+          video
+        ].join("\n")
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_council_verdict",
+    {
+      title: "Veredicto del consejo",
+      description: `Aggregate the audience council's scores into a weighted verdict (in Spanish): potential 0–100, publish / adjust / redo, the weakest dimension (hook, retention, action or trust), level of agreement, the most critical persona, and objections and fixes ordered by how much each persona matters for the goal.
+
+Call it after viral_council_convene, with one vote per persona (persona_id from that tool, scores 1–10).`,
+      inputSchema: z.strictObject({
+        niche: nicheSchema,
+        goal: goalSchema,
+        votes: z.array(z.strictObject({
+          persona_id: z.string().describe("Id del perfil, p. ej. 'scroller_impaciente'"),
+          para_scroll: z.number().min(1).max(10).describe(RUBRIC.para_scroll),
+          se_queda: z.number().min(1).max(10).describe(RUBRIC.se_queda),
+          accion: z.number().min(1).max(10).describe(RUBRIC.accion),
+          confianza: z.number().min(1).max(10).describe(RUBRIC.confianza),
+          objecion: z.string().max(500).optional().describe("La crítica principal de este perfil"),
+          mejora: z.string().max(500).optional().describe("Un cambio concreto que propone")
+        })).min(2).max(12).describe("Una puntuación por perfil"),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ niche, goal, votes, response_format }) => {
+      const v = councilVerdict(niche, goal, votes);
+      if (v.por_perfil.length === 0) {
+        throw new Error(`Ningún persona_id es válido para el nicho ${niche}. Usa los ids que devuelve viral_council_convene.`);
+      }
+      const icon = { publicar: "✅ Publicar", ajustar: "🛠️ Ajustar antes de publicar", rehacer: "🔁 Rehacer" }[v.veredicto];
+      return reply(response_format, v, () =>
+        [
+          `# Veredicto del consejo: ${v.potencial}/100 · ${icon}`,
+          v.explicacion,
+          "",
+          `- **Objetivo:** ${GOAL_LABELS[v.objetivo]}`,
+          `- **Punto más débil:** ${v.punto_mas_debil}`,
+          `- **Perfil más crítico:** ${v.perfil_mas_critico}`,
+          `- **Consenso:** ${v.consenso}`,
+          `- **Medias:** para el scroll ${v.medias.para_scroll} · se queda ${v.medias.se_queda} · acción ${v.medias.accion} · confianza ${v.medias.confianza}`,
+          "",
+          "| Perfil | Nota | Peso |",
+          "| --- | --- | --- |",
+          ...v.por_perfil.map(p => `| ${p.nombre} | ${p.nota} | ${p.peso} |`),
+          "",
+          "## Mejoras, por prioridad",
+          v.mejoras_prioritarias.length ? v.mejoras_prioritarias.map((m, i) => `${i + 1}. **${m.persona}:** ${m.mejora}`).join("\n") : "- (ninguna propuesta)",
+          "",
+          "## Objeciones",
+          v.objeciones.length ? list(v.objeciones.map(o => `**${o.persona}:** ${o.objecion}`)) : "- (ninguna)",
+          ...(v.perfiles_desconocidos.length ? ["", `Ids ignorados (no existen en este nicho): ${v.perfiles_desconocidos.join(", ")}`] : [])
+        ].join("\n")
+      );
+    }
+  );
+
   // ---------------------------------------------------------------- recursos
 
   for (const topic of GUIDE_TOPICS) {
@@ -362,6 +490,39 @@ Responde en español.`
 
 Guion:
 ${guion}`
+          }
+        }
+      ]
+    })
+  );
+
+  server.registerPrompt(
+    "consejo_de_audiencia",
+    {
+      title: "Consejo de audiencia",
+      description: "Varios perfiles de público y clientes revisan tu vídeo antes de publicarlo",
+      argsSchema: z.object({
+        video: z.string().describe("Idea, guion o descripción del vídeo"),
+        nicho: nicheSchema,
+        plataforma: platformSchema,
+        objetivo: z.enum(GOALS).describe("alcance, seguidores, ventas o cliente")
+      })
+    },
+    async ({ video, nicho, plataforma, objetivo }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Convoca el consejo de audiencia para mi vídeo de ${nicho} en ${plataforma} (objetivo: ${objetivo}).
+1. Llama a viral_council_convene.
+2. Haz hablar a cada perfil en primera persona, con su nota de la rúbrica, una objeción y una mejora concreta.
+3. Haz una ronda de debate entre los perfiles que más discrepen.
+4. Llama a viral_council_verdict y enséñame el veredicto, las 3 mejoras prioritarias y una versión mejorada del hook.
+Responde en español.
+
+Vídeo:
+${video}`
           }
         }
       ]
