@@ -1,0 +1,439 @@
+/**
+ * Base de conocimiento: reglas de vídeo viral 2026.
+ * Todo el contenido está en español. Fuente: "Guía de vídeo viral por nichos 2026".
+ */
+
+export const NICHES = ["comida", "fitness", "vlog", "historias", "educacion", "anuncios_app"] as const;
+export type Niche = (typeof NICHES)[number];
+
+export const PLATFORMS = ["tiktok", "reels", "shorts"] as const;
+export type Platform = (typeof PLATFORMS)[number];
+
+export interface NichePlaybook {
+  nombre: string;
+  duracion_s: [number, number];
+  estilo_base: string;
+  hook: string;
+  estructura: string[];
+  edicion: string[];
+  sonido: string;
+  color: string;
+  texto: string;
+  series_que_funcionan: string[];
+  errores: string[];
+  ritmo_por_defecto: "musica" | "voz" | "mixto";
+}
+
+export const PLAYBOOKS: Record<Niche, NichePlaybook> = {
+  comida: {
+    nombre: "Comida",
+    duracion_s: [15, 30],
+    estilo_base: "ASMR solo manos o flat-lay estético",
+    hook: "El plano más sensorial va primero: queso que se estira, algo que cruje, una salsa caliente que cae.",
+    estructura: [
+      "Resultado final durante 1 s (hook visual)",
+      "Proceso rápido, pasos de receta acelerados",
+      "Bocado o corte final como clímax"
+    ],
+    edicion: [
+      "Cortes al ritmo de la música o de los sonidos del proceso",
+      "Primeros planos, un solo foco visual por plano",
+      "Pasos repetitivos acelerados (x2–x4)"
+    ],
+    sonido: "Sonido directo y nítido (cuchillo, sartén, crujido). En ASMR, poca música o ninguna.",
+    color: "Cálido y saturado con control. Revisa que la comida no se vea naranja.",
+    texto: "Ingredientes y cantidades en pantalla, frases cortas. El objetivo es que guarden la receta.",
+    series_que_funcionan: ["Recetas en 30 s", "Versión saludable de…", "Probando combinaciones raras"],
+    errores: ["Fondo desordenado", "Empezar con los ingredientes en vez del resultado", "Música tapando los sonidos de la comida"],
+    ritmo_por_defecto: "musica"
+  },
+  fitness: {
+    nombre: "Fitness",
+    duracion_s: [15, 45],
+    estilo_base: "Talking head o cine gym oscuro",
+    hook: "Abre con un error de técnica, una creencia rota o un dato concreto. El antes/después como primer frame ya parece un anuncio.",
+    estructura: [
+      "Problema o error común",
+      "Corrección explicada",
+      "Demostración; el antes/después va aquí, como prueba"
+    ],
+    edicion: [
+      "Sincronía con el beat y rampas de velocidad",
+      "Rótulos de series, repeticiones y cuenta atrás",
+      "Color oscuro y contrastado"
+    ],
+    sonido: "Música con pegada; impacto en cada repetición o en cada corrección.",
+    color: "Oscuro, contrastado, piel natural.",
+    texto: "Nombre del ejercicio, error y corrección en pantalla.",
+    series_que_funcionan: ["Arregla tu técnica (1 ejercicio, 1 error, 1 corrección)", "Reto de 30 días", "Mitos del gimnasio"],
+    errores: ["Solo enseñar el físico sin enseñar nada", "Abrir con antes/después", "\"POV: por fin…\" (formato agotado)"],
+    ritmo_por_defecto: "mixto"
+  },
+  vlog: {
+    nombre: "Vlog / día en mi vida",
+    duracion_s: [5, 60],
+    estilo_base: "Mini vlog con voz en off o solo sonido ambiente",
+    hook: "Una pregunta o una promesa del día (\"El día que casi pierdo el vuelo\"). Nunca \"Buenos días, hoy…\".",
+    estructura: [
+      "Hook con la promesa del día",
+      "5–10 momentos de 1–3 s cada uno",
+      "Cierre o giro final"
+    ],
+    edicion: [
+      "Consistencia de color y música en todo el vídeo",
+      "Versión ultracorta: 3 planos fijos en 3 franjas verticales, loop de 5 s",
+      "El corto sirve para descubrimiento; la versión larga, para profundidad"
+    ],
+    sonido: "Una canción que une la historia, más sonido ambiente.",
+    color: "Suave y cálido, siempre el mismo look.",
+    texto: "Una línea por momento, o subtítulos de la voz en off.",
+    series_que_funcionan: ["Día en mi vida como…", "Lo que como en un día", "Rutina de mañana real"],
+    errores: ["Empezar saludando", "Momentos de más de 3 s sin acción", "Cambiar de look de un vídeo a otro"],
+    ritmo_por_defecto: "musica"
+  },
+  historias: {
+    nombre: "Historias / storytime",
+    duracion_s: [30, 90],
+    estilo_base: "POV o talking head",
+    hook: "Empieza por el final o por el momento de más tensión (\"Y entonces llamaron a la puerta\").",
+    estructura: [
+      "Hook en el momento de máxima tensión",
+      "Contexto mínimo, solo el necesario",
+      "Nuevo bucle cada 5–8 s (\"pero eso no fue lo peor…\")",
+      "Giro o resolución al final"
+    ],
+    edicion: [
+      "Cortes por frase, sin silencios",
+      "Zoom para enfatizar las frases clave",
+      "B-roll o imágenes cuando hablas de algo concreto"
+    ],
+    sonido: "Música baja que cambia cuando cambia la emoción; silencio justo antes del giro.",
+    color: "Natural; lo importante es la cara.",
+    texto: "Subtítulos grandes palabra a palabra.",
+    series_que_funcionan: ["Parte 1, 2, 3…", "La peor experiencia con…", "Historias de clientes"],
+    errores: ["Contexto innecesario al principio", "Resolver antes del final", "Monotonía sin cambios de plano"],
+    ritmo_por_defecto: "voz"
+  },
+  educacion: {
+    nombre: "Estudios / educación",
+    duracion_s: [30, 60],
+    estilo_base: "Pantalla verde o video essay",
+    hook: "Un problema reconocible o un error común (\"Estudias mal y no lo sabes\").",
+    estructura: [
+      "Problema",
+      "Explicación en 1–3 pasos",
+      "Ejemplo concreto",
+      "Resumen en una línea"
+    ],
+    edicion: [
+      "El visual cambia cada 4–10 s",
+      "Fuente clara y colores con contraste",
+      "Una idea por vídeo; series numeradas para temas largos (hasta 2,5 min si hace falta)"
+    ],
+    sonido: "Voz limpia delante; música mínima o ninguna en las partes difíciles.",
+    color: "Neutro y limpio.",
+    texto: "Palabras clave y fórmulas en pantalla.",
+    series_que_funcionan: ["Explicado en 60 s", "Errores que cometes al…", "Parte 1 de N"],
+    errores: [
+      "Meter varias ideas en un vídeo (el contenido troceado se recuerda peor)",
+      "Música alta en las explicaciones",
+      "Texto pequeño o con poco contraste"
+    ],
+    ritmo_por_defecto: "voz"
+  },
+  anuncios_app: {
+    nombre: "Anuncios de apps",
+    duracion_s: [15, 30],
+    estilo_base: "UGC nativo (que no parezca anuncio)",
+    hook: "Frustración o resultado en 1,5 s (1 s en Reels). La propuesta de valor antes del segundo 3.",
+    estructura: [
+      "Hook (frustración, afirmación fuerte, descubrimiento, POV, pregunta o respuesta a un comentario)",
+      "Un único beneficio",
+      "Prueba: pantalla de la app o resultado",
+      "Llamada a la acción"
+    ],
+    edicion: [
+      "Estética de creador, grabado con móvil",
+      "15–30 variantes al mes: mismo cuerpo, distinto hook",
+      "Formatos en auge: \"yapper\" (alguien hablando a cámara) y grabaciones en el coche"
+    ],
+    sonido: "Voz natural; música de tendencia baja.",
+    color: "Natural, como grabado con móvil.",
+    texto: "Hook en texto grande en el primer frame; beneficio en una línea.",
+    series_que_funcionan: ["Probé X durante 7 días", "La app que uso para…", "Respuesta a comentario"],
+    errores: ["Guion rígido", "Varios beneficios a la vez", "Estética de anuncio de TV"],
+    ritmo_por_defecto: "voz"
+  }
+};
+
+export interface LengthRule {
+  por_defecto_s: [number, number];
+  alargar: string;
+  retencion: string;
+  hook_limite_s: number;
+  max_extendido_s: number;
+  nota: string;
+}
+
+export const PLATFORM_RULES: Record<Platform, LengthRule> = {
+  tiktok: {
+    por_defecto_s: [15, 30],
+    alargar: "Tutoriales y storytime pueden llegar a 60–90 s. Los de 2–3 min suman más vistas totales pero se terminan mucho menos.",
+    retencion: "Mantener al 60–70 % en el segundo 3; finalización del 28–38 % es buena.",
+    hook_limite_s: 1.5,
+    max_extendido_s: 90,
+    nota: "La señal más fuerte es el porcentaje que termina el vídeo. Humor: 15–21 s."
+  },
+  reels: {
+    por_defecto_s: [11, 30],
+    alargar: "Rara vez pasa de 60 s. Entretenimiento: 11–17 s; en general, 25–40 s.",
+    retencion: "Más del 55 % de retención en vídeos de menos de 15 s.",
+    hook_limite_s: 1.0,
+    max_extendido_s: 60,
+    nota: "Premia lo que se ve dos veces, se guarda o se comparte. Penaliza las intros lentas más que TikTok."
+  },
+  shorts: {
+    por_defecto_s: [15, 35],
+    alargar: "Hasta 60 s si el contenido es denso.",
+    retencion: "Más del 85 % visto de media en 15 s, o más del 70 % en 30 s, para entrar en las recomendaciones fuertes.",
+    hook_limite_s: 1.5,
+    max_extendido_s: 60,
+    nota: "Mide cuánta gente desliza antes de terminar y cuánta repite."
+  }
+};
+
+export const HOOK_TYPES = {
+  romper_creencia: "Contradice algo que el público da por cierto.",
+  hueco_curiosidad: "Das media verdad y te guardas el resto.",
+  disrupcion: "Algo visual o sonoro que rompe el piloto automático.",
+  problema_reconocible: "Nombras un dolor real del espectador.",
+  resultado_primero: "Enseñas el resultado y prometes el cómo.",
+  numero_concreto: "Un número concreto hace creíble la promesa."
+} as const;
+export type HookType = keyof typeof HOOK_TYPES;
+
+/** Plantillas de hook. {tema} se sustituye por el tema del vídeo. */
+export const HOOK_TEMPLATES: Record<HookType, string[]> = {
+  romper_creencia: [
+    "Todo el mundo hace {tema} así… y está mal",
+    "Deja de creerte esto sobre {tema}",
+    "{tema}: lo que te han contado no es verdad",
+    "Nadie te dice esto de {tema}"
+  ],
+  hueco_curiosidad: [
+    "Esto de {tema} no debería funcionar…",
+    "El detalle de {tema} que casi nadie ve",
+    "Probé {tema} y no esperaba esto",
+    "Hay una razón por la que {tema} te sale mal"
+  ],
+  disrupcion: [
+    "Para. Mira esto antes de volver a {tema}",
+    "Esto es lo más raro que he visto con {tema}",
+    "No hagas scroll si te importa {tema}"
+  ],
+  problema_reconocible: [
+    "Si {tema} te frustra, es por esto",
+    "¿Por qué {tema} nunca te sale como en los vídeos?",
+    "El error número uno con {tema}"
+  ],
+  resultado_primero: [
+    "Así quedó {tema}. Te enseño cómo",
+    "De esto… a esto. {tema} en 3 pasos",
+    "Este es el resultado de {tema} después de 30 días"
+  ],
+  numero_concreto: [
+    "3 cosas sobre {tema} que ojalá supiera antes",
+    "{tema} en 30 segundos",
+    "Hice {tema} 7 días seguidos. Esto pasó"
+  ]
+};
+
+/** Tipos de hook que mejor encajan en cada nicho, en orden de preferencia. */
+export const NICHE_HOOK_FIT: Record<Niche, HookType[]> = {
+  comida: ["disrupcion", "resultado_primero", "hueco_curiosidad", "romper_creencia"],
+  fitness: ["romper_creencia", "problema_reconocible", "numero_concreto", "hueco_curiosidad"],
+  vlog: ["hueco_curiosidad", "numero_concreto", "disrupcion", "resultado_primero"],
+  historias: ["hueco_curiosidad", "disrupcion", "problema_reconocible", "numero_concreto"],
+  educacion: ["problema_reconocible", "romper_creencia", "numero_concreto", "hueco_curiosidad"],
+  anuncios_app: ["problema_reconocible", "resultado_primero", "numero_concreto", "romper_creencia"]
+};
+
+export const GUIDE_TOPICS = [
+  "reglas_de_oro",
+  "estructura_hpc",
+  "ritmo_y_sonido",
+  "estilos_de_edicion",
+  "animacion",
+  "color",
+  "audio",
+  "exportacion",
+  "blender",
+  "ia_video"
+] as const;
+export type GuideTopic = (typeof GUIDE_TOPICS)[number];
+
+export const GUIDES: Record<GuideTopic, string> = {
+  reglas_de_oro: `# Reglas de oro del vídeo viral (2026)
+1. El hook va en el segundo 0–1,5 (Reels: hook en el segundo 1 y promesa antes del 3).
+2. Que lo vean entero es la señal nº 1. Si antes del segundo 3 se va más del 45 %, el vídeo no sale de la prueba inicial de 200–500 vistas.
+3. Corto por defecto: el vídeo mediano dura ~20 s en TikTok y ~25 s en Reels. Pasa de 60 s solo si la historia lo pide.
+4. Abre bucles y no los cierres pronto. La respuesta va al final; si cierras uno, abre otro.
+5. El tema importa más que la edición.
+6. Contexto en el primer frame: texto en pantalla, dentro de la zona segura. La mayoría ve sin sonido.
+7. El ritmo lo marca la emoción: más cortes cuando sube la tensión, pausa antes del clímax.
+8. El sonido es la mitad del vídeo: whooshes, impactos, silencios.
+9. Estilo reconocible: una estética por cuenta, al menos dos semanas antes de juzgarla.
+10. Cada decisión con un porqué: ¿este plano apoya lo que quiero transmitir?
+Extra: hashtags casi irrelevantes; 1–3 relevantes como mucho.`,
+
+  estructura_hpc: `# Estructura HPC: Hook, Progresión, Clímax
+- Hook (0–3 s): presenta el tema y deja preguntas abiertas. Rápido, sin pausas, con texto en pantalla.
+- Progresión: cumple lo prometido paso a paso, sin trampas.
+- Clímax: el momento en que el espectador recibe lo que vino a buscar. Va al final, nunca en el segundo 5.
+Error más común: resolver demasiado pronto.
+
+## Tipos de hook
+- Romper una creencia: "Delgada a los 45 y como carbohidratos cada día".
+- Hueco de curiosidad: "Este café no debería estar bueno…".
+- Disrupción: movimiento brusco, sonido fuerte, plano raro.
+- Problema reconocible: "Por qué tus Reels dejaron de tener alcance".
+
+## Primer frame
+- Texto corto con contexto, en la zona segura (lejos de botones y comentarios).
+- Un solo foco visual, plano limpio, buena luz.
+- No regales la respuesta: si la imagen ya responde, desenfoca o tapa esa parte.
+- Jerarquiza con peso de fuente y color.`,
+
+  ritmo_y_sonido: `# Ritmo, cortes y sonido
+## Con música (BPM)
+- 60 BPM = 1 beat por segundo; 120 BPM = 2. Un beat dura 60/BPM segundos.
+- Corta en múltiplos: 1, 2 o 4 cortes por beat, o 1 cada 2–4 beats para ir lento.
+- Empieza lento y acelera cuando sube la tensión.
+- CapCut: botón de beat (Ritmo 1 / Ritmo 2) marca puntos de corte; ajusta de oído.
+## Con voz
+- Corta por palabra o por frase. Con música y voz, combina.
+## Velocidad de corte de referencia
+- Brainrot / contenido denso: cada 0,6–0,8 s.
+- Pantalla verde: el visual cambia cada 4–6 s.
+- Video essay: gráfico o mapa nuevo cada 8–10 s.
+- Talking head: sin cortes visibles; el texto marca el ritmo.
+## Diseño sonoro
+Decide primero dónde empieza/para la música, dónde cambias de canción y dónde ecualizas. Después:
+- Whooshes: transiciones y velocidad.
+- Impactos: tensión en un plano.
+- Drops y silencios: pausa antes de explotar.
+- Sonido de lo que se ve: mete al espectador dentro.
+## Trucos
+- Duplica un plano 2–3 veces con más zoom: un clip = tres planos.
+- Zoom con keyframes; rampas de velocidad con flujo óptico.
+- Corta antes de que un movimiento devuelva la mirada al otro lado.
+- Subtítulos siempre.`,
+
+  estilos_de_edicion: `# Estilos de edición 2026 (estilo, ritmo, texto, sonido → cuándo)
+- Brainrot stack: corte cada 0,6–0,8 s; texto cinético de 3 colores; capa ASMR → contenido denso.
+- Video essay: gráfico cada 8–10 s; una fuente; voz delante → explicar un sistema o una historia.
+- Talking head fijo: un plano; párrafos con corte seco → tu cara es la marca.
+- UGC review: cámara en mano; reacciones cortas → vender sin parecer anuncio.
+- POV: narrativo en segunda persona → historia de 30 s con giro.
+- ASMR solo manos: tiempo real; sin texto; sonido directo → el oficio interesa más que la cara.
+- Flat-lay estético: objetos que entran lentos → producto o rutina.
+- Documental: zooms lentos, un solo etalonaje → transmitir calidad.
+- Pantalla verde: visual cada 4–6 s; voz limpia → hablar de algo que no grabaste.
+- Cine con el móvil: movimientos lentos, un LUT, grano → sujeto fotogénico.
+- Micro-historia (<7 s): una idea, uno a tres planos, loop → repeticiones.
+Formatos que más funcionan: retos, humor, reacciones, POV y explicaciones sin cara.`,
+
+  animacion: `# Animación y motion graphics
+Tendencia nº 1 en 2026: texto cinético (la mayoría ve sin sonido).
+## Principios
+1. Easing: nada arranca ni para en seco.
+2. Anticipación: pequeño movimiento contrario antes del principal.
+3. Rebote (overshoot): se pasa un poco y vuelve.
+4. Estirar y encoger, sutil.
+5. Escalonado: elementos entran uno tras otro.
+6. Arcos: los movimientos naturales son curvos.
+7. Exageración con medida.
+## Curvas
+- Ease out (cubic out): entradas.
+- Ease in (cubic in): salidas.
+- Ease in-out: cámara y zooms.
+- Rebound / back out: logos, stickers, títulos con energía.
+- Lineal: solo rotaciones continuas y loops.
+## Recetas CapCut
+- Logo que entra y cambia a otro: keyframes de posición y rotación (~ -22°), cubic out al entrar, cubic in al salir, clip compuesto + efecto rebound swing.
+- Cartoon con sprites: frames de 0,1 s (10 fps), alinear por los ojos, duplicar mucho, clip compuesto, acelerar.
+- Parallax: el fondo se mueve y escala más que el primer plano (p. ej. frente 150 %, fondo 250 %), con easing.
+- Texto: entrada de 0,5 s por defecto; loops sutiles si hay que leer.`,
+
+  color: `# Color para redes
+1. Corrección: exposición, luego balance de blancos.
+2. Igualar planos (móvil + cámara).
+3. Look: LUT o filtro con intensidad reducida.
+4. Piel: si se va a naranja, baja saturación de naranja/rojo con HSL sin enfriar todo.
+5. Prueba en el móvil, en vertical.
+Errores: saturación y contraste excesivos, mismo teal-naranja sin mirar caras, cambiar de look entre vídeos.
+Looks por nicho: comida cálida; fitness oscuro y contrastado; vlog suave y cálido; educación neutro; anuncios naturales.`,
+
+  audio: `# Audio técnico
+- Volumen final: -14 LUFS integrados, picos ≤ -1 dBTP (algunas fuentes dan -10 a -12 para TikTok/Instagram; -14 es el punto seguro).
+- Orden: equilibra voz, música y efectos; después normaliza.
+- Música bajo la voz: ducking, unos 20 dB por debajo como referencia.
+- Voz: limpia ruido, ecualiza, comprime un poco.
+- Prueba a volumen bajo: si se entiende la voz, la mezcla está bien.
+- Formato: AAC, 48 kHz, estéreo, 192–320 kbps.
+- Derechos: la música de CapCut no garantiza estar libre fuera de TikTok. Para monetizar, música sin copyright desde el principio. Efectos gratis: Pixabay.`,
+
+  exportacion: `# Exportación
+Base para las tres plataformas: MP4, H.264, 1080×1920, 30 fps, 10–12 Mbps, AAC, Rec. 709.
+- TikTok: 10–15 Mbps; límite de subida 287 MB; activa "subir en alta calidad".
+- Instagram Reels: 10–12 Mbps; no admite Reels 4K, más calidad no se nota.
+- YouTube Shorts: hasta 4K; subir en 1440p/4K hace que YouTube devuelva más calidad.
+- YouTube largo: 4K a 35–68 Mbps; audio AAC 384 kbps.
+Deja libres los laterales y la parte de abajo (zona segura) y revisa en el móvil.`,
+
+  blender: `# Blender para vídeo
+Úsalo para texto 3D pegado al metraje, gráficos que siguen a una persona y escenarios añadidos. Para cortar y subtitular, CapCut es más rápido.
+- Versión actual: Blender 5.3 (nov. 2026): ripple en el editor de vídeo, pila de efectos en el compositor.
+- MCP oficial de Blender Lab (v1.0.x, Blender 5.1+): lo usa el conector de Blender de Claude. Ejecuta el código de la IA sin protecciones: trabaja con copias.
+## Flujo: texto 3D sobre metraje real
+1. Graba con movimiento suave y textura en la escena.
+2. Movie Clip Editor: importa y pon focal y sensor.
+3. Sigue 8+ puntos repartidos; Solve Camera Motion (error < 0,3 px).
+4. Setup Tracking Scene.
+5. Orienta suelo, origen y escala.
+6. Texto 3D con material y luz parecidos al vídeo; anima con keyframes y easing.
+7. Máscara de lo que pasa por delante (persona).
+8. Compositor: sombra, desenfoque y grano para integrar; renderiza.
+9. Exporta (PNG con transparencia o vídeo) y monta en CapCut.`,
+
+  ia_video: `# IA generativa de vídeo (dic. 2026)
+- Google Veo 3.1: realismo con diálogo y sonido; 8 s por generación.
+- Kling 3.0 / 4.0: movimiento humano, personaje consistente, 4K; 15–30 s.
+- Seedance 2.5: tomas largas con referencias; gratis desde CapCut/Dreamina; 30 s.
+- Runway Gen-4.5 + Aleph: control creativo y edición de metraje existente; 5–10 s.
+- HeyGen: avatares y traducción.
+Úsalas para B-roll, planos imposibles, referencias y fondos. TikTok etiqueta el contenido generado con IA. Los modelos cambian cada pocos meses.`
+};
+
+export interface ChecklistItem {
+  id: string;
+  texto: string;
+  peso: number;
+}
+
+export const CHECKLIST: ChecklistItem[] = [
+  { id: "tema_para_audiencia", texto: "El tema interesa a mi público concreto", peso: 15 },
+  { id: "hook_rapido", texto: "El hook llega antes del segundo 1,5 y deja una pregunta abierta", peso: 15 },
+  { id: "primer_frame_contexto", texto: "Primer frame con texto de contexto en zona segura y un solo foco", peso: 10 },
+  { id: "climax_al_final", texto: "La respuesta o el clímax está al final", peso: 10 },
+  { id: "promesa_cumplida", texto: "La progresión cumple lo prometido en el hook", peso: 8 },
+  { id: "sin_segundos_muertos", texto: "Sin silencios, muletillas ni repeticiones", peso: 8 },
+  { id: "cortes_al_ritmo", texto: "Los cortes siguen el beat o las frases y aceleran con la emoción", peso: 6 },
+  { id: "diseno_sonoro", texto: "Hay diseño sonoro (whooshes, impactos, silencios, sonido ambiente)", peso: 6 },
+  { id: "subtitulos", texto: "Subtítulos legibles", peso: 6 },
+  { id: "duracion_minima", texto: "La duración es la más corta que cuenta la historia", peso: 6 },
+  { id: "musica_con_derechos", texto: "Música libre de derechos para esa plataforma", peso: 4 },
+  { id: "exportacion_correcta", texto: "Exportado en 9:16, 1080×1920", peso: 3 },
+  { id: "hora_audiencia", texto: "Publicado a la hora de más actividad de la audiencia", peso: 2 },
+  { id: "constancia", texto: "Mantengo el ritmo de publicación (1 al día es buen punto de partida)", peso: 1 }
+];
