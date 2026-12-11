@@ -101,3 +101,14 @@ En local (`npm start`), la memoria vive en RAM y se pierde al cerrar; `MEMORY=of
 ## Editor de vídeo local (nuevo)
 
 En la carpeta [`editor/`](editor/) hay un segundo MCP que **edita vídeos en tu ordenador**: copia el estilo de un vídeo viral (ritmo de cortes, zooms, subtítulos, música al golpe), quita silencios y muletillas, y exporta en vertical 9:16. Corre en tu PC con ffmpeg y Whisper local: no usa servidores, solo tu límite de Claude. Instrucciones en [editor/README.md](editor/README.md).
+
+## Animación (v1.3)
+
+Herramientas para vídeos animados, con conocimiento actualizado a diciembre de 2026:
+
+- `viral_animation_plan`: elige el estilo según el nicho y el nivel del usuario. Hay 11 estilos, de motion graphics y parallax a personaje 3D, stop motion o anime. Da una lista de planos con tiempos, las etapas que hay que seguir, las herramientas y cómo terminarlo en CapCut, DaVinci, Premiere o Blender.
+- `viral_animation_coach`: consejos para la etapa en la que estás, de la idea a la publicación, pasando por rigging, bloqueo, pulido y render. Incluye comprobaciones y soluciones a problemas típicos: pies que patinan, movimiento robótico, mocap que tiembla, render lento, transparencia que no llega al editor.
+- `viral_design_brief`: convierte tus preferencias o tus imágenes de referencia en una ficha de diseño, con formas, paleta, proporciones, vistas para pasar la imagen a 3D, poses y prompts.
+- `viral_animation_tools`: herramientas por categoría y nivel (imagen a 3D, rigging, bibliotecas de animación, captura de movimiento con IA, editores).
+- `viral_blender_script`: siete plantillas de Blender 5.x probadas (texto 3D, producto, logo, parallax, personaje con esqueleto, lienzo 2D y escena base), para ejecutarlas con el conector de Blender o con el editor local.
+- Guías nuevas: `animacion_estilos`, `blender_personajes` e `interoperabilidad`.

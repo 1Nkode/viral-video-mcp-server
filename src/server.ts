@@ -11,6 +11,7 @@ import {
   recommendLength,
   scoreChecklist
 } from "./analysis.js";
+import { registerAnimationTools } from "./animation-tools.js";
 import { registerMemoryTools } from "./memory-tools.js";
 import type { Store } from "./store.js";
 import { councilVerdict, getPersonas, GOAL_LABELS, GOALS, RUBRIC, type Persona } from "./council.js";
@@ -27,7 +28,7 @@ import {
 } from "./knowledge.js";
 
 export const SERVER_NAME = "viral-video-mcp-server";
-export const SERVER_VERSION = "1.2.0";
+export const SERVER_VERSION = "1.3.0";
 
 export interface ServerOptions {
   /** Almacén de vídeos; si falta, no se registran las herramientas de memoria. */
@@ -88,6 +89,7 @@ function playbookMarkdown(niche: Niche): string {
 
 export function createServer(options: ServerOptions = {}): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
+  registerAnimationTools(server);
   if (options.store && options.userId) registerMemoryTools(server, options.store, options.userId);
 
   // ---------------------------------------------------------------- herramientas

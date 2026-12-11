@@ -268,7 +268,10 @@ export const GUIDE_TOPICS = [
   "audio",
   "exportacion",
   "blender",
-  "ia_video"
+  "ia_video",
+  "animacion_estilos",
+  "blender_personajes",
+  "interoperabilidad"
 ] as const;
 export type GuideTopic = (typeof GUIDE_TOPICS)[number];
 
@@ -412,7 +415,63 @@ Deja libres los laterales y la parte de abajo (zona segura) y revisa en el móvi
 - Seedance 2.5: tomas largas con referencias; gratis desde CapCut/Dreamina; 30 s.
 - Runway Gen-4.5 + Aleph: control creativo y edición de metraje existente; 5–10 s.
 - HeyGen: avatares y traducción.
-Úsalas para B-roll, planos imposibles, referencias y fondos. TikTok etiqueta el contenido generado con IA. Los modelos cambian cada pocos meses.`
+Úsalas para B-roll, planos imposibles, referencias y fondos. TikTok etiqueta el contenido generado con IA. Los modelos cambian cada pocos meses.`,
+  animacion_estilos: `# Estilos de animación para vídeo corto (dic. 2026)
+Tendencias: texturas táctiles e imperfectas, mezcla 2D + 3D, texto cinético, mixed media (real + animado), CGI con estética stop motion, mascotas expresivas y low poly para explicar. El contenido animado sin cara (faceless) con IA sigue creciendo.
+| Estilo | Para qué | Dificultad | Horas / 30 s |
+|---|---|---|---|
+| Motion graphics / texto cinético | Datos, listas, consejos | Baja | 1–3 |
+| Parallax con fotos | Historias con imágenes propias | Baja | 1–4 |
+| Recortes 2D (cut-out) | Series rápidas con personaje fijo | Baja | 3–8 |
+| IA generativa (imagen a vídeo) | Faceless, B-roll imposible | Baja | 1–4 |
+| Producto 3D | Anuncios y lanzamientos | Media | 3–10 |
+| Mixto real + animado | Destacar en el feed | Media | 3–12 |
+| Stop motion digital | Estética artesanal | Media | 5–15 |
+| Low poly | Explicar historia o ciencia | Media | 5–15 |
+| Cartoon 2D dibujado | Humor, historias | Media | 8–30 |
+| Personaje 3D estilizado | Mascotas, series | Alta | 10–40 (3–8 con IA) |
+| Anime / cel shading | Fandom, épico | Alta | 10–30 |
+Reglas: algo se mueve en el primer fotograma; un cambio visual cada 1–2 s; la voz se graba antes de animar; un estilo que puedas repetir en serie.
+Herramientas: viral_animation_plan (plan por estilo y nivel), viral_animation_coach (consejos por etapa), viral_design_brief (ficha de diseño), viral_blender_script (plantillas).`,
+
+  blender_personajes: `# Personajes animados con Blender (Blender 5.x)
+Versiones: 5.2 LTS (julio 2026, soporte hasta 2028) y 5.3 (10 nov. 2026: Gaussian splats, denoiser DLSS, ripple y OTIO inicial en el VSE). Desde 5.0 las acciones usan "slots" (la API antigua de Action desapareció: scripts viejos pueden fallar).
+## Ruta rápida (principiante, 3–8 h)
+1. Diseño: viral_design_brief → hoja de personaje (frente en pose A, fondo liso).
+2. Imagen a 3D con auto-rig: Tripo o Meshy (Meshy trae +500 animaciones). Exporta FBX/GLB.
+3. Animaciones: biblioteca del propio servicio, Mixamo (gratis con Adobe ID, sin novedades) o Quaternius (CC0).
+4. Blender: plantilla personaje_animado (encadena clips en el NLA, encuadra en vertical, luz de estudio).
+5. Render EEVEE 1080×1920 → CapCut o editor local.
+## Ruta completa (intermedio/avanzado)
+1. Modelado con topología para deformar (bucles en ojos, boca y articulaciones). Escala aplicada, origen en los pies.
+2. Rigify: metarig humano → ajustar → Generate Rig → Ctrl+P "With Automatic Weights" → corregir Weight Paint (hombros, cadera).
+3. Cara: shape keys (bocas por fonema, cejas, parpadeo) + huesos de mandíbula y ojos.
+4. Mocap con IA desde un vídeo (Rokoko Vision, DeepMotion, QuickMagic, Mocai; local: FreeMoCap o el add-on BlendCap) → retarget con el plugin de Rokoko o Auto-Rig Pro.
+5. Limpieza: Graph Editor con Gaussian Smooth (5.1+), pies fijos con IK, poses clave a mano.
+6. Animación propia: bloqueo en "Constante" → breakdowns → Bézier → solapamiento y detalles. Cascadeur ayuda con la física.
+## Esqueletos (rigging) en 5 reglas
+- Nombres estándar y sufijos .L/.R para poder usar mocap y bibliotecas.
+- IK en piernas (pies pegados al suelo), FK en brazos para arcos naturales.
+- Pesos automáticos y luego pintar a mano las zonas que se hunden.
+- Correctivos (shape keys con drivers) en codos y rodillas.
+- Prueba el rig con poses extremas antes de animar.
+## En vertical
+Planos medios y primeros planos; la cara y la mirada venden. Cámara con movimiento sutil y cortes en lugar de giros largos.`,
+
+  interoperabilidad: `# Llevar la animación a CapCut, DaVinci, Premiere y más
+## Desde Blender
+- Vídeo normal: FFmpeg H.264, 1080×1920, 30 fps.
+- Para superponer (con transparencia): Film → Transparent y secuencia PNG RGBA (lo más seguro) o MOV ProRes 4444. WebM VP9 con alfa sirve para web. Compruébalo siempre poniéndolo sobre un fondo claro y otro oscuro.
+- Si tu editor no lee el alfa: fondo verde puro y Croma en el editor.
+- Modelos: GLB/glTF (lo más compatible), FBX (esqueletos y animación), USD/USDZ (Apple/AR).
+## Al editor
+- CapCut: importa el vídeo o PNG; subtítulos SRT en Subtítulos → Importar (escritorio y web; el móvil no importa SRT). No tiene importación de línea de tiempo: los borradores de CapCut se pueden generar con librerías no oficiales (pyCapCut), pero las versiones nuevas cifran el borrador y pueden romperse.
+- DaVinci Resolve: importa OTIO, FCPXML, EDL y XML.
+- Premiere Pro: importa OTIO (25.6+) y XML (Final Cut 7).
+- Final Cut Pro: FCPXML.
+- Blender VSE: OTIO inicial desde 5.3.
+## Editor local (este MCP)
+editor_export genera: SRT, línea de tiempo OTIO, subtítulos animados con fondo transparente (MOV ProRes 4444 y WebM) y un "kit para CapCut" con instrucciones. editor_blender_render renderiza las plantillas de Blender en segundo plano.`
 };
 
 export interface ChecklistItem {

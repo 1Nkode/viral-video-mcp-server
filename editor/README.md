@@ -1,6 +1,6 @@
 # Editor de vídeo viral (MCP local)
 
-Editor que funciona **en tu ordenador** y que Claude maneja por ti: copia el estilo de un vídeo viral que te guste y lo aplica a tus grabaciones.
+Editor que funciona **en tu ordenador** y que Claude maneja por ti: copia el estilo de un vídeo viral que te guste y lo aplica a tus grabaciones, convierte imágenes en vídeo, anima con Blender y exporta a CapCut, DaVinci o Premiere.
 
 - **Copia el estilo de una referencia:** mide la duración de los planos, el ritmo de cortes, si los cortes van al golpe de la música (BPM) y la velocidad de la voz. Claude mira los fotogramas para copiar el estilo de los subtítulos.
 - **Cortes automáticos:** quita silencios y muletillas ("eh", "em", "o sea"…) y disimula los saltos con zooms.
@@ -58,11 +58,35 @@ Estilos incluidos: `rapido_tiktok`, `storytime`, `vlog_tranquilo`, `tutorial_cla
 | `editor_analyze_footage` | Transcribe tus grabaciones y marca silencios y muletillas |
 | `editor_plan_edit` | Crea el plan: cortes, zooms, subtítulos y música |
 | `editor_render` | Renderiza el plan (vista previa rápida o versión final) |
+| `editor_images_to_video` | Convierte fotos o ilustraciones en vídeo con zoom suave y cortes al ritmo |
+| `editor_blender_render` | Renderiza en segundo plano una plantilla de Blender (texto 3D, producto, logo, parallax, personaje, lienzo 2D) |
+| `editor_export` | SRT, línea de tiempo OTIO, subtítulos transparentes (MOV ProRes 4444 / WebM) y kit para CapCut |
 | `editor_open_file` | Abre el vídeo resultante |
 
 Los estilos, planes y transcripciones se guardan en `~/.viral-video-editor` (en Windows, `C:\Users\TU_USUARIO\.viral-video-editor`).
 
+## Animación con Blender
+
+Si tienes Blender 5.1 o superior instalado, `editor_blender_render` renderiza en segundo plano plantillas probadas:
+
+- `texto_cinetico`: frases en 3D palabra a palabra, sincronizadas con los subtítulos;
+- `producto_giratorio`: tu modelo de Tripo o Meshy, o un móvil de ejemplo con tu pantalla;
+- `logo_rebote`: logo o sticker con squash & stretch, con fondo transparente;
+- `parallax_imagenes`: tus imágenes en capas con profundidad;
+- `personaje_animado`: personaje con esqueleto de Mixamo, Tripo, Meshy o AccuRIG, con sus animaciones encadenadas;
+- `lienzo_2d`: Grease Pencil listo para dibujar en vertical;
+- `escena_vertical`: escena base.
+
+Con fondo transparente salen como MOV ProRes 4444 + WebM + PNG, para ponerlos encima en CapCut, DaVinci o Premiere. Los mismos scripts los da el conector público (`viral_blender_script`) para ejecutarlos en tu Blender abierto con el conector de Blender.
+
+## Llevarlo a otras apps
+
+- **CapCut:** `editor_export` con `capcut_kit` crea una carpeta con el vídeo, `subtitulos.srt` (Subtítulos → Importar, en escritorio y web), subtítulos animados transparentes y un `LEEME.txt` con los pasos.
+- **DaVinci Resolve / Premiere Pro (25.6+):** `otio` exporta la línea de tiempo (cortes y música; los zooms y subtítulos van aparte en SRT o en la capa transparente).
+
 ## Variables opcionales
+
+- `BLENDER_PATH`: ruta de `blender.exe` si no se encuentra solo.
 
 - `FFMPEG_PATH` / `FFPROBE_PATH`: usar tu propio ffmpeg en vez del incluido.
 - `WHISPER_MODEL`: otro modelo de transcripción (por defecto `onnx-community/whisper-base_timestamped`; `onnx-community/whisper-small_timestamped` es más preciso y más lento).

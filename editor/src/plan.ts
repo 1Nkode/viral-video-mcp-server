@@ -5,10 +5,10 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { analyzeFootage, findFillers, type FootageAnalysis } from "./analyze.js";
+import { analyzeFootage, findFillers, IMAGE_VIRTUAL_S, type FootageAnalysis } from "./analyze.js";
 import { BEAT_SAMPLE_RATE, detectBeats } from "./beats.js";
 import { decodeAudio, probe } from "./ffmpeg.js";
-import { DATA_DIR, outputPathFor } from "./paths.js";
+import { DATA_DIR, isImage, outputPathFor } from "./paths.js";
 import type { StyleProfile } from "./styles.js";
 import type { Word } from "./transcribe.js";
 
@@ -158,8 +158,9 @@ export async function buildPlan(opts: PlanOptions): Promise<EditPlan> {
 
   const totalWords = analyses.reduce((n, a) => n + (a.transcript?.words.length ?? 0), 0);
   const totalSpeech = analyses.reduce((n, a) => n + a.speech_s, 0);
-  const totalDur = analyses.reduce((n, a) => n + a.info.duration, 0);
-  const mode: EditPlan["mode"] = totalWords >= 3 && totalSpeech > totalDur * 0.15 ? "voz" : "montaje";
+  const imageCount = analyses.filter(a => isImage(a.path)).length;
+  const totalDur = analyses.reduce((n, a) => n + (isImage(a.path) ? 0 : a.info.duration), 0);
+  const mode: EditPlan["mode"] = totalWords >= 3 && totalSpeech > totalDur * 0.15 && imageCount === 0 ? "voz" : "montaje";
 
   // Música y golpes.
   let music: EditPlan["music"];
@@ -207,7 +208,8 @@ export async function buildPlan(opts: PlanOptions): Promise<EditPlan> {
 
   if (mode === "montaje") {
     // 2a) Montaje: planos de la duración del estilo (o al golpe), repartidos entre los clips.
-    const want = target ?? Math.min(60, pieces.reduce((n, p) => n + (p.end - p.start), 0));
+    const videoLen = pieces.filter(p => !isImage(opts.paths[p.src])).reduce((n, p) => n + (p.end - p.start), 0);
+    const want = target ?? Math.min(60, videoLen + imageCount * Math.max(shotLen, 1.6));
     const cursors = pieces.map(p => p.start + Math.min(0.3, (p.end - p.start) * 0.1));
     let k = 0;
     let guard = 0;
@@ -229,7 +231,11 @@ export async function buildPlan(opts: PlanOptions): Promise<EditPlan> {
       }
       const s = cursors[k % pieces.length];
       const z0 = rand() < style.zoom.frequency ? zoomOn() : 1;
-      segments.push({ src: p.src, start: r3(s), end: r3(s + len), out_start: r3(t), zoom: z0, zoom_end: style.zoom.mode === "slow" ? r3(z0 + style.zoom.strength * 0.6) : z0, jump: true });
+      const img = isImage(opts.paths[p.src]);
+      const kb = img ? (k % 2 ? -1 : 1) * Math.max(0.06, style.zoom.strength * 0.8) : 0;
+      const zs = img ? (kb > 0 ? 1 : 1 - kb) : z0;
+      const ze = img ? (kb > 0 ? 1 + kb : 1) : style.zoom.mode === "slow" ? r3(z0 + style.zoom.strength * 0.6) : z0;
+      segments.push({ src: p.src, start: img ? 0 : r3(s), end: img ? r3(len) : r3(s + len), out_start: r3(t), zoom: r3(zs), zoom_end: r3(ze), jump: true });
       cursors[k % pieces.length] = s + len;
       t += len;
       k++;

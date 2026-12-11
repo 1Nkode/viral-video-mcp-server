@@ -10,6 +10,10 @@ import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotoc
 
 const EXPECTED_TOOLS = [
   "viral_analyze_script",
+  "viral_animation_coach",
+  "viral_animation_plan",
+  "viral_animation_tools",
+  "viral_blender_script",
   "viral_build_edit_plan",
   "viral_compare_experiment",
   "viral_council_calibration",
@@ -17,6 +21,7 @@ const EXPECTED_TOOLS = [
   "viral_council_verdict",
   "viral_delete_all_my_data",
   "viral_delete_my_video",
+  "viral_design_brief",
   "viral_generate_hooks",
   "viral_get_guide",
   "viral_get_niche_playbook",
@@ -183,6 +188,34 @@ async function exercise(client: Client, label: string) {
   assert.ok(text(del).includes("Borrado"), `${label}: delete one`);
   const delAll = await client.callTool({ name: "viral_delete_all_my_data", arguments: { confirm: true } });
   assert.ok(text(delAll).includes("Borrados 8"), `${label}: delete all (${text(delAll)})`);
+
+  // Animación
+  const raw = async (name: string, args: object) => {
+    const r = await client.callTool({ name, arguments: args });
+    assert.ok(!r.isError, `${label}: ${name} failed: ${text(r)}`);
+    return r;
+  };
+  const aplan = await raw("viral_animation_plan", { idea: "Cómo hacer pan en 30 segundos", niche: "comida", platform: "tiktok", level: "principiante", response_format: "json" });
+  const pj = JSON.parse(text(aplan));
+  assert.equal(pj.estilo, "stop_motion_cgi", `${label}: default style for comida`);
+  assert.ok(pj.planos.length >= 5 && pj.planos[0].parte === "Gancho", `${label}: shot list`);
+  assert.ok(!pj.etapas.some((e: { id: string }) => e.id === "rigging"), `${label}: no rigging for stop motion`);
+  const aplan2 = await raw("viral_animation_plan", { idea: "Mi abuela me contó un secreto", niche: "historias", level: "principiante", has_images: true });
+  assert.ok(text(aplan2).includes("Parallax"), `${label}: images -> parallax`);
+  const acoach = await raw("viral_animation_coach", { stage: "animacion_pulido", level: "intermedio", problem: "los pies patinan y se ve robótico", response_format: "json" });
+  const cj = JSON.parse(text(acoach));
+  assert.equal(cj.soluciones.length, 2, `${label}: coach matches 2 problems`);
+  assert.equal(cj.siguiente_etapa.id, "camara_luz", `${label}: next stage`);
+  const abrief = await raw("viral_design_brief", { subject: "an avocado athlete with a cap", personality: ["simpático", "rápido"], mood: "energético", style: "personaje_3d", use: "mascota_marca", response_format: "json" });
+  const bj = JSON.parse(text(abrief));
+  assert.equal(bj.lenguaje_de_formas.length, 2, `${label}: shape language`);
+  assert.ok(bj.paleta.colores.includes("#FF3B30") && bj.prompts.imagen.includes("A-pose"), `${label}: palette + prompts`);
+  const bs = await raw("viral_blender_script", { template: "texto_cinetico", params: { lines: [{ text: "HOLA", start: 0, end: 1 }] } });
+  assert.ok(text(bs).includes("PLANTILLA_OK") && text(bs).includes("```python"), `${label}: blender script`);
+  const tl = await raw("viral_animation_tools", { category: "captura_movimiento" });
+  assert.ok(text(tl).includes("Rokoko"), `${label}: tools`);
+  const g = await raw("viral_get_guide", { topic: "interoperabilidad" });
+  assert.ok(text(g).includes("ProRes 4444"), `${label}: interop guide`);
 
   const { resources } = await client.listResources();
   assert.ok(resources.length >= 16, `${label}: resources listed`);

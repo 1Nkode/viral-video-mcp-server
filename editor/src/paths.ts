@@ -48,3 +48,9 @@ function exists(p: string) {
 export function cleanPath(p: string): string {
   return resolve(p.trim().replace(/^["']|["']$/g, ""));
 }
+
+const IMAGE_EXT = new Set([".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff", ".gif"]);
+/** true si la ruta es una imagen fija (se anima con zoom tipo Ken Burns). */
+export function isImage(p: string): boolean {
+  return IMAGE_EXT.has(extname(p).toLowerCase());
+}

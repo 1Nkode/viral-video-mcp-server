@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BEAT_SAMPLE_RATE, detectBeats, type BeatInfo } from "./beats.js";
 import { decodeAudio, ffmpeg, probe, type MediaInfo } from "./ffmpeg.js";
+import { isImage } from "./paths.js";
 import { PRESETS, type StyleProfile } from "./styles.js";
 import { transcribe, type Transcript, type Word } from "./transcribe.js";
 
@@ -223,7 +224,14 @@ export interface FootageAnalysis {
   speech_s: number;
 }
 
+/** Duración virtual de una imagen fija: se usa la que pida el plan. */
+export const IMAGE_VIRTUAL_S = 600;
+
 export async function analyzeFootage(path: string, language?: string): Promise<FootageAnalysis> {
+  if (isImage(path)) {
+    const pi = await probe(path);
+    return { path, info: { ...pi, duration: IMAGE_VIRTUAL_S, hasAudio: false, hasVideo: true }, transcript: null, silences: [], fillers: 0, speech_s: 0 };
+  }
   const info = await probe(path);
   const silences = info.hasAudio ? await detectSilences(path) : [];
   let transcript: Transcript | null = null;

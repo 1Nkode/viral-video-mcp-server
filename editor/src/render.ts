@@ -10,6 +10,7 @@ import { sampleFrames, type Frame } from "./analyze.js";
 import { buildAss } from "./captions.js";
 import { ffmpeg, probe } from "./ffmpeg.js";
 import type { EditPlan } from "./plan.js";
+import { isImage } from "./paths.js";
 
 const even = (n: number) => Math.max(2, Math.ceil(n / 2) * 2);
 
@@ -48,11 +49,12 @@ export async function renderPlan(plan: EditPlan, opts: { preview?: boolean; outp
       const out = join(dir, `s${String(i).padStart(4, "0")}.mp4`);
       const fadeOut = Math.max(0, d - 0.02).toFixed(3);
       const af = `aresample=48000,aformat=channel_layouts=stereo,volume=${clipVolume},afade=t=in:d=0.01,afade=t=out:st=${fadeOut}:d=0.02`;
-      const args = ["-ss", seg.start.toFixed(3), "-i", src.path];
-      if (!src.hasAudio) args.push("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo");
+      const still = isImage(src.path);
+      const args = still ? ["-loop", "1", "-framerate", String(fps), "-t", d.toFixed(3), "-i", src.path] : ["-ss", seg.start.toFixed(3), "-i", src.path];
+      if (!src.hasAudio || still) args.push("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo");
       args.push(
         "-t", d.toFixed(3),
-        "-map", "0:v:0", "-map", src.hasAudio ? "0:a:0" : "1:a:0",
+        "-map", "0:v:0", "-map", src.hasAudio && !still ? "0:a:0" : "1:a:0",
         "-vf", vf, "-af", af,
         "-c:v", "libx264", "-preset", "ultrafast", "-crf", preview ? "26" : "16",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000",

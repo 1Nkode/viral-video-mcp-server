@@ -12,11 +12,14 @@ import { FFMPEG, FFPROBE, run } from "./ffmpeg.js";
 import { DATA_DIR, cleanPath, hashFile } from "./paths.js";
 import { buildPlan, loadPlan, planSummary } from "./plan.js";
 import { renderPlan } from "./render.js";
+import { findBlender, renderTemplate } from "./blender.js";
+import { exportPlan } from "./exports.js";
+import { TEMPLATE_IDS, TEMPLATE_INFO, type TemplateId, type TemplateParams } from "./shared/blender-templates.js";
 import { getStyle, listStyles, mergeStyle, PRESETS, saveStyle, slug, styleSummary, type StyleOverrides, type StyleProfile } from "./styles.js";
 import { TRANSCRIBE_MODEL } from "./transcribe.js";
 
 export const EDITOR_NAME = "viral-video-editor";
-export const EDITOR_VERSION = "0.1.0";
+export const EDITOR_VERSION = "0.2.0";
 
 const color = z.string().regex(/^#?[0-9a-fA-F]{6}$/).describe("Color en hex, p. ej. #FFE600");
 const styleOverridesSchema = z
@@ -84,6 +87,8 @@ export function createEditorServer(): McpServer {
 2) editor_analyze_footage con las grabaciones → lee la transcripción y decide qué sobra (drop_ranges).
 3) editor_plan_edit → si está disponible el conector "Vídeo viral", pasa el resumen a viral_council_convene / viral_council_verdict y aplica sus mejoras regenerando el plan.
 4) editor_render con preview=true para revisar rápido, y luego sin preview para la versión final.
+5) editor_export para llevarlo a CapCut (SRT, subtítulos transparentes, kit), DaVinci o Premiere (OTIO).
+Animación: editor_blender_render renderiza plantillas de Blender (texto 3D, producto, logo, parallax, personaje) y devuelve el vídeo, que se puede usar como clip en editor_plan_edit. editor_images_to_video convierte fotos o ilustraciones en un vídeo con zoom y cortes al ritmo.
 Responde al usuario en su idioma (normalmente español).`
     }
   );
@@ -108,6 +113,7 @@ Responde al usuario en su idioma (normalmente español).`
               `- ffmpeg: ${v.code === 0 ? v.stdout.toString().split("\n")[0] : `NO FUNCIONA (${v.stderr.slice(0, 200)})`} · ${FFMPEG}`,
               `- ffprobe: ${p.code === 0 ? "ok" : `NO FUNCIONA (${p.stderr.slice(0, 200)})`} · ${FFPROBE}`,
               `- Subtítulos (libass): ${libass ? "sí" : "no disponible: los subtítulos no se podrán quemar"}`,
+              `- Blender: ${findBlender() ?? "no encontrado (instálalo desde blender.org o indica blender_path)"}`,
               `- Transcripción: Whisper local (${TRANSCRIBE_MODEL}); se descarga una vez la primera vez que se usa`,
               `- Datos (estilos, planes, transcripciones): ${DATA_DIR}`
             ].join("\n")
@@ -315,6 +321,103 @@ Before rendering, if the "Vídeo viral" connector is available, pass this summar
             ...images(r.frames)
           ]
         };
+      } catch (e) {
+        return fail(e);
+      }
+    }
+  );
+
+  server.registerTool(
+    "editor_images_to_video",
+    {
+      title: "Imágenes a vídeo",
+      description: "Turn the user's images (photos, illustrations, AI images, screenshots) into a vertical 9:16 video: each image gets a slow zoom (Ken Burns) and cuts land on the music beat when a song is given. Returns a plan id; render it with editor_render. Images and video clips can be mixed.",
+      inputSchema: z.strictObject({
+        paths: z.array(pathSchema).min(1).max(60).describe("Imágenes (y clips) en orden"),
+        music_path: pathSchema.optional(),
+        seconds_per_image: z.number().min(0.4).max(10).optional().describe("Sin música: segundos por imagen (por defecto según estilo)"),
+        target_seconds: z.number().min(2).max(300).optional(),
+        style: z.string().default("vlog_tranquilo"),
+        style_overrides: styleOverridesSchema.optional(),
+        output_path: pathSchema.optional()
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+    },
+    async a => {
+      try {
+        let style = mergeStyle(getStyle(a.style), a.style_overrides as StyleOverrides);
+        if (a.seconds_per_image) style = mergeStyle(style, { pace: { avg_shot_s: a.seconds_per_image, min_shot_s: Math.min(style.pace.min_shot_s, a.seconds_per_image) }, audio: { beat_sync: false } });
+        const paths = a.paths.map(cleanPath);
+        const target = a.target_seconds ?? (a.seconds_per_image ? a.seconds_per_image * paths.length : undefined);
+        const plan = await buildPlan({ paths, style, musicPath: a.music_path ? cleanPath(a.music_path) : undefined, targetSeconds: target, outputPath: a.output_path ? cleanPath(a.output_path) : undefined, captions: false });
+        return { content: [text(`${planSummary(plan)}\n\nSiguiente paso: editor_render con plan_id="${plan.id}".`)] };
+      } catch (e) {
+        return fail(e);
+      }
+    }
+  );
+
+  server.registerTool(
+    "editor_blender_render",
+    {
+      title: "Animar con Blender",
+      description: `Render a Blender animation template in the background on this computer (needs Blender 5.1+ installed; it is found automatically or via blender_path) and return the video. Opaque templates give an MP4; transparent ones (transparent=true, logo_rebote by default) give MOV ProRes 4444 + WebM with alpha + PNG frames, ready to overlay in CapCut, DaVinci or Premiere, or to use as a clip in editor_plan_edit.
+Templates:
+${TEMPLATE_IDS.map(id => `- ${id}: ${TEMPLATE_INFO[id].descripcion}`).join("\n")}
+Use preview=true (half resolution) first. For kinetic text synced to speech, pass the caption words from an edit plan as params.words.`,
+      inputSchema: z.strictObject({
+        template: z.enum(TEMPLATE_IDS),
+        params: z.record(z.string(), z.unknown()).default({}).describe("Parámetros de la plantilla (ver viral_blender_script o la descripción)"),
+        preview: z.boolean().default(false),
+        output_path: pathSchema.optional().describe("Archivo de salida sin extensión o con .mp4/.mov"),
+        blender_path: pathSchema.optional().describe("Ruta de blender.exe si no se encuentra solo")
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    },
+    async ({ template, params, preview, output_path, blender_path }, ctx) => {
+      try {
+        const token = (ctx as { mcpReq?: { _meta?: { progressToken?: string | number } } })?.mcpReq?._meta?.progressToken;
+        const notify = (ctx as { mcpReq?: { notify?: (n: unknown) => Promise<void> } })?.mcpReq?.notify;
+        const fixed = Object.fromEntries(Object.entries(params as Record<string, unknown>).map(([k, v]) => [k, typeof v === "string" && /path$|_path$/.test(k) ? cleanPath(v) : Array.isArray(v) && /paths$|layers$/.test(k) ? v.map(x => (typeof x === "string" ? cleanPath(x) : x)) : v]));
+        const r = await renderTemplate(template as TemplateId, fixed as TemplateParams, {
+          preview,
+          output: output_path ? cleanPath(output_path) : undefined,
+          blenderPath: blender_path ? cleanPath(blender_path) : undefined,
+          onProgress: (done, total) => {
+            if (token !== undefined && notify) void notify({ method: "notifications/progress", params: { progressToken: token, progress: done, total } }).catch(() => {});
+          }
+        });
+        const info = await (await import("./ffmpeg.js")).probe(r.output);
+        const frames = await (await import("./analyze.js")).sampleFrames(r.output, info.duration, { sheet: 8 });
+        return {
+          content: [
+            text(`Animación lista: ${r.output}\n- ${r.frames} fotogramas · ${info.duration.toFixed(1)} s · ${info.width}x${info.height} · ${r.seconds} s de render (Blender: ${r.blender})${r.extra.length ? `\n- También: ${r.extra.join(", ")}` : ""}\nÚsala como clip en editor_plan_edit o ábrela con editor_open_file.`),
+            ...images(frames)
+          ]
+        };
+      } catch (e) {
+        return fail(e);
+      }
+    }
+  );
+
+  server.registerTool(
+    "editor_export",
+    {
+      title: "Exportar para otras apps",
+      description: "Export an edit plan to finish it in another app: 'srt' subtitles (CapCut desktop/web, Premiere, DaVinci), 'otio' timeline (DaVinci Resolve, Premiere 25.6+; cuts + music), 'captions_overlay' animated captions on a transparent background (MOV ProRes 4444 + WebM VP9) to place on top in any editor, and 'capcut_kit' (folder with SRT, transparent captions, the rendered video, music and step-by-step instructions).",
+      inputSchema: z.strictObject({
+        plan_id: z.string().min(1),
+        formats: z.array(z.enum(["srt", "otio", "captions_overlay", "capcut_kit"])).min(1).default(["capcut_kit"]),
+        output_dir: pathSchema.optional()
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    },
+    async ({ plan_id, formats, output_dir }) => {
+      try {
+        const plan = loadPlan(plan_id);
+        const r = await exportPlan(plan, formats, output_dir ? cleanPath(output_dir) : undefined);
+        return { content: [text([`Exportado (${formats.join(", ")}):`, ...r.files.map(f => `- ${f}`), ...r.notes.map(n => `\n${n}`)].join("\n"))] };
       } catch (e) {
         return fail(e);
       }
