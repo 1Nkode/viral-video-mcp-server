@@ -1,0 +1,28 @@
+{
+  "name": "viral-video-editor-mcp",
+  "version": "0.1.0",
+  "description": "Editor de vídeo local (MCP) que copia el estilo de vídeos virales: cortes, subtítulos, zooms y música al ritmo. Funciona en tu ordenador con ffmpeg.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": { "viral-video-editor": "dist/index.js" },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "tsx scripts/test.ts"
+  },
+  "license": "MIT",
+  "engines": { "node": ">=20.3" },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

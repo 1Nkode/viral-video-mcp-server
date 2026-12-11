@@ -97,3 +97,7 @@ El servidor público pide iniciar sesión con Google la primera vez que lo conec
 El inicio de sesión no usa ningún secreto de cliente: Google devuelve una identidad firmada que el servidor verifica con las claves públicas de Google. Solo se guardan tu identificador de Google, tu correo y tu nombre. Política de privacidad: `/privacidad`.
 
 En local (`npm start`), la memoria vive en RAM y se pierde al cerrar; `MEMORY=off` la desactiva.
+
+## Editor de vídeo local (nuevo)
+
+En la carpeta [`editor/`](editor/) hay un segundo MCP que **edita vídeos en tu ordenador**: copia el estilo de un vídeo viral (ritmo de cortes, zooms, subtítulos, música al golpe), quita silencios y muletillas, y exporta en vertical 9:16. Corre en tu PC con ffmpeg y Whisper local: no usa servidores, solo tu límite de Claude. Instrucciones en [editor/README.md](editor/README.md).
