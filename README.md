@@ -83,3 +83,17 @@ El servidor no guarda nada: cada petición se procesa en memoria y se descarta. 
 ## Licencia
 
 MIT
+
+## Memoria de tus vídeos (v1.2)
+
+El servidor público pide iniciar sesión con Google la primera vez que lo conectas. Así cada persona tiene su propio historial de vídeos y nadie ve los datos de otra.
+
+- `viral_log_video` / `viral_update_stats`: registra un vídeo publicado y sus números (vistas, likes, compartidos, guardados, seguidores…), copiándolos de una captura o escribiéndolos.
+- `viral_my_insights`: qué gancho, duración, franja horaria, día y plataforma te funcionan mejor, comparando cada vídeo con tu mediana de vistas en esa plataforma.
+- `viral_compare_experiment`: compara dos versiones (A/B) o resubidas del mismo vídeo; responde a "¿compensa subirlo 2 o 3 veces?" con tus datos.
+- `viral_council_calibration`: comprueba si el consejo de audiencia acierta con tus resultados reales.
+- `viral_delete_my_video` / `viral_delete_all_my_data`: borra un vídeo o todos tus datos.
+
+El inicio de sesión no usa ningún secreto de cliente: Google devuelve una identidad firmada que el servidor verifica con las claves públicas de Google. Solo se guardan tu identificador de Google, tu correo y tu nombre. Política de privacidad: `/privacidad`.
+
+En local (`npm start`), la memoria vive en RAM y se pierde al cerrar; `MEMORY=off` la desactiva.

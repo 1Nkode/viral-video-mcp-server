@@ -11,13 +11,21 @@ import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotoc
 const EXPECTED_TOOLS = [
   "viral_analyze_script",
   "viral_build_edit_plan",
+  "viral_compare_experiment",
+  "viral_council_calibration",
   "viral_council_convene",
   "viral_council_verdict",
+  "viral_delete_all_my_data",
+  "viral_delete_my_video",
   "viral_generate_hooks",
   "viral_get_guide",
   "viral_get_niche_playbook",
+  "viral_list_my_videos",
+  "viral_log_video",
+  "viral_my_insights",
   "viral_prepublish_checklist",
-  "viral_recommend_length"
+  "viral_recommend_length",
+  "viral_update_stats"
 ];
 
 type Result = Awaited<ReturnType<Client["callTool"]>>;
@@ -127,6 +135,54 @@ async function exercise(client: Client, label: string) {
   assert.ok(vd.potencial > 40 && vd.potencial < 80, `${label}: plausible potential (${vd.potencial})`);
   assert.equal(vd.mejoras_prioritarias[0].persona, "Fan del nicho", `${label}: heaviest persona's fix first`);
   assert.deepEqual(vd.perfiles_desconocidos, ["inventado"], `${label}: unknown persona reported`);
+
+  // ---- memoria (almacén temporal en Node)
+  const call = async (name: string, args: object) => {
+    const r = await client.callTool({ name, arguments: { ...args, response_format: "json" } });
+    assert.ok(!r.isError, `${label}: ${name} failed: ${text(r)}`);
+    return r.structuredContent as Record<string, any>;
+  };
+  const hookTypes = ["romper_creencia", "romper_creencia", "romper_creencia", "hueco_curiosidad", "hueco_curiosidad", "hueco_curiosidad"];
+  const views = [30000, 25000, 40000, 8000, 9000, 7000];
+  const ids: string[] = [];
+  for (let i = 0; i < 6; i++) {
+    const r = await call("viral_log_video", {
+      platform: "tiktok", title: `Video ${i}`, niche: "fitness", hook_type: hookTypes[i], duration_s: 20 + i,
+      published_at: `2026-12-0${i + 1}T${i < 3 ? "21" : "09"}:00`, council_score: [80, 70, 85, 40, 45, 35][i],
+      stats: { views: views[i], likes: views[i] / 10, shares: 50, saves: 30 }
+    });
+    ids.push(r.video.id);
+  }
+  const upd = await call("viral_update_stats", { video_id: ids[0], views: 32000 });
+  assert.equal(upd.estadisticas.views, 32000, `${label}: stats updated`);
+  const repost = await call("viral_log_video", { platform: "tiktok", title: "Video 0 resubido", repost_of: ids[0], hook_type: "romper_creencia", published_at: "2026-12-08T21:00", stats: { views: 9000 } });
+  assert.ok(repost.video.id, `${label}: repost logged`);
+  const badRepost = await client.callTool({ name: "viral_log_video", arguments: { platform: "tiktok", title: "x", repost_of: "v_nope" } });
+  assert.equal(badRepost.isError, true, `${label}: unknown repost_of rejected`);
+
+  const listed = await call("viral_list_my_videos", { limit: 3 });
+  assert.equal(listed.total, 7, `${label}: 7 videos listed`);
+  assert.equal(listed.next_offset, 3, `${label}: pagination`);
+
+  const ins = await call("viral_my_insights", { dimensions: ["hook_type", "franja_horaria", "original_o_resubida"] });
+  const hookIns = ins.analisis.find((a: any) => a.dimension === "hook_type");
+  assert.equal(hookIns.grupos[0].grupo, "romper_creencia", `${label}: best hook type found`);
+  assert.ok(hookIns.conclusion.includes("rinde"), `${label}: insight conclusion (${hookIns.conclusion})`);
+  assert.equal(ins.resubidas.pares.length, 1, `${label}: repost pair found`);
+
+  await call("viral_log_video", { platform: "reels", title: "Café A", experiment: "cafe", variant: "A", stats: { views: 5000 } });
+  await call("viral_log_video", { platform: "reels", title: "Café B", experiment: "cafe", variant: "B", stats: { views: 9000 } });
+  const ab = await call("viral_compare_experiment", { experiment: "cafe" });
+  assert.equal(ab.ganador, "B", `${label}: A/B winner`);
+  assert.equal(ab.mejora_pct, 80, `${label}: A/B lift`);
+
+  const cal = await call("viral_council_calibration", {});
+  assert.ok(cal.correlacion > 0.5, `${label}: council calibration correlation (${cal.correlacion})`);
+
+  const del = await client.callTool({ name: "viral_delete_my_video", arguments: { video_id: ids[5] } });
+  assert.ok(text(del).includes("Borrado"), `${label}: delete one`);
+  const delAll = await client.callTool({ name: "viral_delete_all_my_data", arguments: { confirm: true } });
+  assert.ok(text(delAll).includes("Borrados 8"), `${label}: delete all (${text(delAll)})`);
 
   const { resources } = await client.listResources();
   assert.ok(resources.length >= 16, `${label}: resources listed`);

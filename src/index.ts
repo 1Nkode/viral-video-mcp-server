@@ -14,16 +14,22 @@ import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { createServer, SERVER_NAME, SERVER_VERSION } from "./server.js";
+import { MemoryStore } from "./store.js";
+
+// En Node la memoria es local y temporal (se borra al reiniciar), con un único usuario "local".
+// Desactívala con MEMORY=off. La versión pública (Cloudflare) usa D1 y login con Google.
+const store = process.env.MEMORY === "off" ? undefined : new MemoryStore();
+const factory = () => createServer({ store, userId: "local" });
 
 if (process.env.TRANSPORT === "stdio") {
-  serveStdio(createServer);
+  serveStdio(factory);
   console.error(`${SERVER_NAME} ${SERVER_VERSION} running on stdio`);
 } else {
   const host = process.env.HOST ?? "0.0.0.0";
   const allowedHosts = process.env.ALLOWED_HOSTS?.split(",").map(h => h.trim()).filter(Boolean);
   const app = createMcpExpressApp({ host, ...(allowedHosts?.length ? { allowedHosts } : {}) });
 
-  const handler = createMcpHandler(createServer, {
+  const handler = createMcpHandler(factory, {
     onerror: (error: unknown) => console.error("MCP handler error:", error)
   });
   const nodeHandler = toNodeHandler(handler);
