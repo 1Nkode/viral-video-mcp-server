@@ -126,7 +126,7 @@ export async function handleDefault(request: Request, env: Env, home: () => Resp
         return new Response(null, { status: 302, headers });
       }
       const google = await verifyGoogleIdToken(idToken, env.GOOGLE_CLIENT_ID, data.nonce);
-      const props: AuthProps = { userId: `google:${google.sub}`, email: google.email, name: google.name };
+      const props: AuthProps = { userId: `google_${google.sub}`, email: google.email, name: google.name };
       const { redirectTo } = await oauth.completeAuthorization({
         request: original,
         userId: props.userId,
