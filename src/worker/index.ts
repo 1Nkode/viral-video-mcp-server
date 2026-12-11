@@ -23,7 +23,7 @@ const mcpApi = {
 
 const home = () => new Response(homePage(SERVER_VERSION), { headers: { "Content-Type": "text/html; charset=utf-8" } });
 
-export default new OAuthProvider<Env>({
+const provider = new OAuthProvider<Env>({
   apiRoute: "/mcp",
   apiHandler: mcpApi as never,
   defaultHandler: { fetch: (request: Request, env: Env) => handleDefault(request, env, home) } as never,
@@ -39,3 +39,18 @@ export default new OAuthProvider<Env>({
     resource_name: "Vídeo viral MCP"
   }
 });
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    try {
+      return await provider.fetch(request, env, ctx);
+    } catch (error) {
+      const url = new URL(request.url);
+      console.error("unhandled", request.method, url.pathname, error instanceof Error ? error.stack ?? error.message : String(error));
+      return new Response(`Error interno en ${url.pathname}: ${error instanceof Error ? error.message : String(error)}`, {
+        status: 500,
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
+    }
+  }
+};

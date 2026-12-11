@@ -148,6 +148,8 @@ export async function handleDefault(request: Request, env: Env, home: () => Resp
     if (error instanceof AuthorizationError) return errorPage(error.description ?? "La solicitud ha caducado.");
     if (error instanceof CimdFetchError) return errorPage("No se pudo verificar la app que intenta conectarse.");
     if (error instanceof Error && /^(La identidad|La firma)/u.test(error.message)) return errorPage(error.message, 403);
-    throw error;
+    const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    console.error("auth error", url.pathname, request.method, detail, error instanceof Error ? error.stack : "");
+    return errorPage(`Error inesperado en ${url.pathname}. Detalle técnico: ${detail}`, 500);
   }
 }

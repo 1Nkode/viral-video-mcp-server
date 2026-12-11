@@ -19,3 +19,6 @@ database_id = "5db263c9-5128-4860-98a5-cd0cd7d4da12"
 [vars]
 GOOGLE_CLIENT_ID = "254988594709-ph4l9glkropjjd7u6u78hk6tk0b4fo6b.apps.googleusercontent.com"
 # No hace falta secreto: el servidor verifica la firma del id_token de Google con sus claves públicas.
+
+[observability]
+enabled = true
