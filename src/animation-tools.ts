@@ -20,6 +20,7 @@ import {
 } from "./animation.js";
 import { buildBlenderScript, TEMPLATE_IDS, TEMPLATE_INFO, type TemplateId, type TemplateParams } from "./blender-templates.js";
 import { NICHES, PLATFORMS, PLAYBOOKS, type Niche, type Platform } from "./knowledge.js";
+import { buildLookPrompt, ENGINES, LOOK_IDS, LOOKS } from "./looks.js";
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
@@ -425,12 +426,59 @@ If the user shares reference images, describe them in 'references' (style, color
   );
 
   server.registerTool(
+    "viral_animation_prompt",
+    {
+      title: "Prompt de animación por estilo",
+      description: `Give a ready-to-use prompt (in Spanish) to animate a scene in a specific visual look, so Claude (or a video AI) can build it: the look's recipe (e.g. PS1 low poly: 300 triangles, 64px textures, 270x480 no smoothing, vertex snapping + dithering, cutaway with label, new pose per sentence), palette, motion and easing rules, vertical 9:16 output for the chosen engine (single HTML file with three.js, HyperFrames, Remotion, Blender or AI video), plus a short English prompt for AI video generators.
+Looks: ${LOOK_IDS.map(id => `${id} (${LOOKS[id].nombre})`).join(", ")}. Use 'compare' to list all looks for the same scene.`,
+      inputSchema: z.strictObject({
+        scene: z.string().min(3).max(800).describe("La escena: p. ej. 'un mapache con traje amarillo explica qué es un volcán en un jardín'"),
+        look: z.enum(LOOK_IDS).optional().describe("Estilo visual; si falta, se listan todos"),
+        engine: z.enum(ENGINES).optional().describe("Dónde se hace: html_threejs, hyperframes, remotion, blender, video_ia"),
+        duration_s: z.number().min(3).max(120).optional(),
+        script: z.string().max(3000).optional().describe("Guion: cada frase será un cambio de pose o plano"),
+        transparent: z.boolean().default(false)
+      }),
+      annotations: READ_ONLY
+    },
+    async a => {
+      if (!a.look) {
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: md([
+                `# La misma escena en ${LOOK_IDS.length} estilos`,
+                `Escena: ${a.scene}`,
+                "",
+                ...LOOK_IDS.map(id => `- **${LOOKS[id].nombre}** (\`${id}\`): ${LOOKS[id].sensacion}. Motor recomendado: ${LOOKS[id].motor_recomendado}.`),
+                "",
+                "Elige uno y vuelve a llamar con look para el prompt completo. Truco viral: publica la misma escena en 3–4 estilos y compara con viral_compare_experiment."
+              ])
+            }
+          ]
+        };
+      }
+      const r = buildLookPrompt({ scene: a.scene, look: a.look, engine: a.engine, duration_s: a.duration_s, script: a.script, transparent: a.transparent });
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: `# ${r.nombre} (${r.motor})\n_${r.sensacion}_\n\n## Prompt para Claude\n\`\`\`\n${r.prompt}\n\`\`\`\n\n## Prompt para vídeo con IA (Higgsfield, Kling, Veo…)\n\`\`\`\n${r.prompt_video_ia}\n\`\`\``
+          }
+        ],
+        structuredContent: r
+      };
+    }
+  );
+
+  server.registerTool(
     "viral_animation_tools",
     {
       title: "Herramientas de animación",
       description: "List animation tools by category (image to 3D, rigging, animation libraries, AI motion capture, editors) with price, what they export and level (content in Spanish). Use it to recommend tools that fit the user's budget and skill.",
       inputSchema: z.strictObject({
-        category: z.enum(["todas", "imagen_a_3d", "rigging", "animaciones", "captura_movimiento", "generacion_ia", "editores"]).default("todas"),
+        category: z.enum(["todas", "imagen_a_3d", "rigging", "animaciones", "captura_movimiento", "generacion_ia", "motion_graphics_codigo", "editores"]).default("todas"),
         level: z.enum(["todos", ...LEVELS]).default("todos"),
         response_format: formatSchema
       }),

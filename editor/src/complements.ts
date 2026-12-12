@@ -46,6 +46,22 @@ export async function detectComplements(): Promise<Complement[]> {
       nota: "Necesita una suscripción de pago de Higgsfield; cada generación gasta créditos. Sus vídeos se pueden montar luego con este editor (como clips o B-roll)."
     },
     {
+      id: "invideo",
+      nombre: "Conector invideo (editor profesional en la nube)",
+      para: "Línea de tiempo, color, audio y generación de imágenes y vídeo dentro de invideo, desde Claude",
+      instalado: null,
+      como: "En Claude: Personalizar → Conectores → Añadir conector personalizado → nombre invideo → https://mcp.invideo.io/mcp → iniciar sesión",
+      nota: "Necesita cuenta de invideo; el uso intensivo es de pago."
+    },
+    {
+      id: "openmontage",
+      nombre: "OpenMontage",
+      para: "Producción completa con agentes (guion, recursos, montaje) a partir de una idea o un vídeo de referencia",
+      instalado: has(/openmontage/),
+      como: "git clone https://github.com/calesthio/OpenMontage y luego make setup (Python 3.10+, Node 18+, FFmpeg); se usa con Claude Code",
+      nota: "Licencia AGPL-3.0. Algunos proveedores que usa son de pago."
+    },
+    {
       id: "remotion",
       nombre: "Skills de Remotion",
       para: "Títulos, tarjetas y animaciones hechas con código (React)",

@@ -15,6 +15,7 @@ import { renderPlan } from "./render.js";
 import { findBlender, renderTemplate } from "./blender.js";
 import { exportPlan } from "./exports.js";
 import { complementsText, detectComplements } from "./complements.js";
+import { renderOverlay, type OverlayOptions } from "./overlays.js";
 import { getJob, listJobs, startJob, waitJob, type Content, type Job } from "./jobs.js";
 import { buildStyleSheetHtml, imagesSheet, isVideo, listFiles, PROJECT_FOLDERS, setupProject, styleFromImages } from "./project.js";
 import { TEMPLATE_IDS, TEMPLATE_INFO, type TemplateId, type TemplateParams } from "./shared/blender-templates.js";
@@ -22,7 +23,7 @@ import { getStyle, listStyles, mergeStyle, PRESETS, saveStyle, slug, styleSummar
 import { TRANSCRIBE_MODEL } from "./transcribe.js";
 
 export const EDITOR_NAME = "viral-video-editor";
-export const EDITOR_VERSION = "0.3.1";
+export const EDITOR_VERSION = "0.4.0";
 
 const color = z.string().regex(/^#?[0-9a-fA-F]{6}$/).describe("Color en hex, p. ej. #FFE600");
 const styleOverridesSchema = z
@@ -588,6 +589,51 @@ Use preview=true (half resolution) first. For kinetic text synced to speech, pas
         const file = join(dir, `hoja_de_marca_${st.name}.html`);
         writeFileSync(file, buildStyleSheetHtml(st, pal), "utf8");
         return { content: [text(`Hoja de marca guardada: ${file}\n\n${styleSummary(st)}`)] };
+      } catch (e) {
+        return fail(e);
+      }
+    }
+  );
+
+  server.registerTool(
+    "editor_motion_overlay",
+    {
+      title: "Animación para arrastrar a CapCut",
+      description: "Render a standalone motion graphic with a TRANSPARENT background (MOV ProRes 4444 + WebM VP9, plus a preview MP4 on grey) to drag onto any video in CapCut, DaVinci or Premiere: 'contador' (animated number from→to, e.g. +0 → 1.2M followers, with prefix/suffix), 'titulo' (words popping in one by one, last word in accent color, optional subtitle), 'barra' (progress bar filling to a percent with label). Easing: ease_out (default), ease_in, ease_in_out, rebote (overshoot), lineal.",
+      inputSchema: z.strictObject({
+        kind: z.enum(["contador", "titulo", "barra"]),
+        text: z.string().max(120).optional().describe("Título, o etiqueta del contador/barra"),
+        subtitle: z.string().max(120).optional(),
+        from: z.number().optional(),
+        to: z.number().optional(),
+        prefix: z.string().max(10).optional(),
+        suffix: z.string().max(16).optional(),
+        decimals: z.number().int().min(0).max(3).optional(),
+        percent: z.number().min(0).max(100).optional(),
+        duration_s: z.number().min(0.5).max(30).default(3),
+        anim_s: z.number().min(0.1).max(20).optional().describe("Lo que dura la animación (el resto se queda quieto)"),
+        easing: z.enum(["ease_out", "ease_in", "ease_in_out", "rebote", "lineal"]).optional(),
+        position: z.enum(["center", "upper", "lower"]).default("center"),
+        color: color.optional(),
+        accent: color.optional(),
+        font: z.string().max(60).optional(),
+        size: z.number().min(20).max(400).optional(),
+        output_path: pathSchema.optional().describe("Ruta base sin extensión")
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    },
+    async a => {
+      try {
+        const { output_path, ...opts } = a;
+        const files = await renderOverlay(opts as OverlayOptions, output_path ? cleanPath(output_path).replace(/\.(mov|webm|mp4)$/i, "") : undefined);
+        const info = await (await import("./ffmpeg.js")).probe(files[2]);
+        const frames = await (await import("./analyze.js")).sampleFrames(files[2], info.duration, { sheet: 8 });
+        return {
+          content: [
+            text(`Animación transparente lista:\n- ${files[0]} (MOV ProRes 4444, para CapCut escritorio, DaVinci, Premiere)\n- ${files[1]} (WebM con transparencia)\n- ${files[2]} (vista previa sobre gris)\nArrástrala a una pista superior y comprueba que se ve el vídeo detrás.`),
+            ...images(frames)
+          ]
+        };
       } catch (e) {
         return fail(e);
       }

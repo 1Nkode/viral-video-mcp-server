@@ -404,6 +404,7 @@ export const TROUBLESHOOTING: { claves: string[]; problema: string; solucion: st
   { claves: ["parpadeo", "flicker", "parpadea"], problema: "Parpadeo entre fotogramas", solucion: ["Fija la semilla de ruido o usa más muestras.", "En EEVEE, revisa sombras y reflejos de pantalla.", "No cambies exposición por fotograma."] },
   { claves: ["transparente", "fondo negro", "alfa", "alpha"], problema: "La transparencia no llega al editor", solucion: ["Blender: Render → Film → Transparent y salida PNG RGBA o FFmpeg con ProRes 4444 (RGBA).", "Comprueba el archivo poniéndolo sobre fondos claros y oscuros.", "Si el editor no lee alfa en vídeo, usa secuencia PNG o un fondo verde y croma."] },
   { claves: ["pixel", "pixelado", "borroso", "calidad"], problema: "Se ve pixelado al subirlo", solucion: ["Renderiza a 1080×1920 nativo (no escales después).", "Exporta a 10–15 Mbps.", "Evita zoom de más del 120 % sobre fotos."] },
+  { claves: ["misma velocidad", "lineal", "constante", "aburrid", "sin ritmo", "plano", "easing", "curva"], problema: "Todo se mueve igual (movimiento lineal)", solucion: ["Ease out en las entradas (llega rápido y frena), ease in en las salidas (arranca despacio y se va rápido).", "Easy ease (in-out) para desplazamientos y cámara.", "Golpe: rápido en el medio y lento al principio y al final (curva en campana en el editor de velocidad), o rebote back.out para que se pase y vuelva.", "En Blender: Graph Editor → Bézier con easing; en GSAP: power2.out, back.out(1.7); en Remotion: Easing.out(Easing.cubic) o spring(); en CapCut: curvas de velocidad y keyframes con 'Ease'."] },
   { claves: ["cara", "expresión", "expresion", "ojos", "muerto"], problema: "Personaje sin vida", solucion: ["Anima ojos y cejas primero; parpadeos cada 2–4 s.", "La mirada se mueve antes que la cabeza.", "Exagera expresiones 20–30 % más de lo que parece natural."] }
 ];
 
@@ -441,7 +442,15 @@ export const TOOLS: Record<string, Tool[]> = {
     { nombre: "BlendCap (add-on)", para: "Cuerpo, manos y cara desde un vídeo, local dentro de Blender", precio: "Pago", exporta: "Blender", nivel: "intermedio" }
   ],
   generacion_ia: [
+    { nombre: "invideo (conector MCP)", para: "Editor profesional en la nube desde Claude: línea de tiempo, color, audio, generar imágenes y vídeo", precio: "Cuenta de invideo (planes de pago para más uso)", exporta: "MP4", nivel: "principiante" },
     { nombre: "Higgsfield (conector MCP)", para: "Vídeo, imagen y voz con IA desde Claude (30+ modelos: Veo, Sora, Kling, Seedance…); Shorts Studio con plantillas a partir de tus fotos y tu guion", precio: "Suscripción de pago; cada generación gasta créditos", exporta: "MP4, PNG, audio", nivel: "principiante" }
+  ],
+  motion_graphics_codigo: [
+    { nombre: "GSAP", para: "La librería de animación web: easing (back.out, power2), texto letra a letra, timelines; la usan HyperFrames y muchos HTML", precio: "Gratis", exporta: "HTML (a MP4 con HyperFrames)", nivel: "intermedio" },
+    { nombre: "Remotion", para: "Vídeo con React: interpolate, spring, Easing; skills oficiales para Claude", precio: "Gratis para particulares y empresas pequeñas", exporta: "MP4, WebM, ProRes con alfa", nivel: "intermedio" },
+    { nombre: "HyperFrames (HeyGen)", para: "HTML + GSAP a MP4 determinista, 450+ bloques (títulos, mapas, captions); también conector oficial", precio: "Gratis (Apache-2.0)", exporta: "MP4", nivel: "intermedio" },
+    { nombre: "three.js (un solo HTML)", para: "3D en el navegador: low poly, PS1, explicadores con mascota; Claude lo escribe en un archivo", precio: "Gratis", exporta: "WebM grabado del canvas", nivel: "intermedio" },
+    { nombre: "OpenMontage", para: "Sistema de producción con agentes: 12 pipelines, desde guion hasta montaje; parte de un vídeo de referencia", precio: "Gratis (AGPL-3.0); algunos proveedores de pago", exporta: "MP4", nivel: "avanzado" }
   ],
   editores: [
     { nombre: "CapCut", para: "Montaje rápido, keyframes, subtítulos; importa SRT en escritorio y web (no en móvil)", precio: "Gratis + Pro", exporta: "MP4", nivel: "principiante" },

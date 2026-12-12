@@ -64,8 +64,16 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
   },
   parallax_imagenes: {
     nombre: "Parallax 2.5D con imágenes",
-    descripcion: "Convierte imágenes en capas a distinta profundidad (fondo, medio, primer plano en PNG transparente) y mueve la cámara para dar profundidad. Con una sola imagen hace un Ken Burns en 3D.",
-    params: { layers: "Lista de rutas de imagen, de fondo a primer plano", move: "'acercar', 'alejar', 'lateral'", strength: "Intensidad 0.5–2" },
+    descripcion: "Convierte imágenes en capas a distinta profundidad (fondo, medio, primer plano en PNG transparente) y mueve la cámara para dar profundidad. Opcional: texto gordo con sombra que entra palabra a palabra DETRÁS del objeto de delante. Con una sola imagen hace un Ken Burns en 3D.",
+    params: {
+      layers: "Lista de rutas de imagen, de fondo a primer plano (PNG transparente para las capas de delante)",
+      move: "'acercar', 'alejar', 'lateral'",
+      strength: "Intensidad 0.5–2",
+      text: "Texto grande que queda DETRÁS de una capa (efecto texto detrás del sujeto)",
+      text_behind: "Índice de la capa que tapa el texto (por defecto la de delante)",
+      text_color: "Color del texto",
+      words_per_line: "Palabras por línea (2)"
+    },
     defaults: { duration_s: 5, move: "acercar", strength: 1 }
   },
   logo_rebote: {
@@ -477,6 +485,66 @@ for i, path in enumerate(layers):
         if w < vis_w * 1.25:
             k = vis_w * 1.25 / w
             o.scale = (o.scale[0] * k, o.scale[1] * k, 1)
+# Texto detrás de una capa (efecto "texto detrás del sujeto")
+txt = P.get("text")
+if txt and n >= 1:
+    behind = int(P.get("text_behind", n - 1))
+    behind = max(0, min(n - 1, behind))
+    d_front = (n - 1 - behind) * 3.0 * strength
+    t_depth = d_front + (1.5 * strength if n > 1 else -1.0)
+    if behind == 0:
+        t_depth = d_front - 1.0
+    d = cam_dist + t_depth - (2.2 * strength if (P.get("move") or "acercar") == "acercar" else 0.0)
+    vis_h = 36.0 / lens * d
+    vis_w = vis_h * 9 / 16
+    words = str(txt).upper().split() if P.get("uppercase", True) else str(txt).split()
+    per = int(P.get("words_per_line") or 2)
+    lines = [words[i:i + per] for i in range(0, len(words), per)]
+    m_txt = mat_color("TextoDetras", P.get("text_color") or "#2E5E3E", emission=0.6, rough=0.6)
+    m_sh = mat_color("SombraTexto", "#000000", rough=1.0)
+    fps_ = fps()
+    t0 = float(P.get("text_start") or 0.3)
+    step = float(P.get("text_word_step") or 0.18)
+    k = 0
+    line_h = vis_w * 0.24
+    top = vis_h * float(P.get("text_height", 0.1))
+    for li, lw in enumerate(lines):
+        for wi, w in enumerate(lw):
+            for is_shadow in (True, False):
+                cu = bpy.data.curves.new(f"TD{li}_{wi}_{int(is_shadow)}", "FONT")
+                cu.body = w
+                cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.extrude = 0.02 if not is_shadow else 0.0
+                o = bpy.data.objects.new(cu.name, cu)
+                bpy.context.scene.collection.objects.link(o)
+                o.rotation_euler = (math.radians(90), 0, 0)
+                o.data.materials.append(m_sh if is_shadow else m_txt)
+                bpy.context.view_layer.update()
+                o["word"] = k
+                o["line"] = li
+                o["is_shadow"] = is_shadow
+        k += 1
+    # Colocar por líneas: cada línea ocupa el 90 % del ancho visible
+    objs = [o for o in bpy.data.objects if o.name.startswith("TD") and not o["is_shadow"]]
+    for li in range(len(lines)):
+        row = [o for o in objs if o["line"] == li]
+        widths = [o.dimensions.x for o in row]
+        gap = 0.25
+        total = sum(widths) + gap * (len(row) - 1)
+        sc = (vis_w * 0.78) / max(total, 0.01)
+        sc = min(sc, line_h / max(max(o.dimensions.y for o in row), 0.01))
+        x = -total * sc / 2
+        z = top - li * line_h * 1.05
+        for o, wdt in zip(row, widths):
+            cx = x + wdt * sc / 2
+            x += (wdt + gap) * sc
+            sh = bpy.data.objects[o.name[:-1] + "1"]
+            for ob, dy, dx, dz in ((o, 0.0, 0.0, 0.0), (sh, 0.05 * sc, 0.06 * sc, -0.06 * sc)):
+                ob.location = (cx + dx, t_depth + dy, z + dz)
+                f_in = 1 + int((t0 + o["word"] * step) * fps_)
+                ob.scale = (0, 0, 0); ob.keyframe_insert("scale", frame=max(1, f_in - 1))
+                ob.scale = (sc * 1.15, sc * 1.15, sc * 1.15); ob.keyframe_insert("scale", frame=f_in + 3)
+                ob.scale = (sc, sc, sc); ob.keyframe_insert("scale", frame=f_in + 6)
+                set_interp(ob, "BEZIER", "EASE_OUT")
 cam = add_camera(loc=(0, -cam_dist, 0), lens=lens, target=(0, 0, 0))
 move = P.get("move") or "acercar"
 fe = s.frame_end

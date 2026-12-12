@@ -111,4 +111,5 @@ Herramientas para vídeos animados, con conocimiento actualizado a diciembre de 
 - `viral_design_brief`: convierte tus preferencias o tus imágenes de referencia en una ficha de diseño, con formas, paleta, proporciones, vistas para pasar la imagen a 3D, poses y prompts.
 - `viral_animation_tools`: herramientas por categoría y nivel (imagen a 3D, rigging, bibliotecas de animación, captura de movimiento con IA, editores).
 - `viral_blender_script`: siete plantillas de Blender 5.x probadas (texto 3D, producto, logo, parallax, personaje con esqueleto, lienzo 2D y escena base), para ejecutarlas con el conector de Blender o con el editor local.
-- Guías nuevas: `animacion_estilos`, `blender_personajes` e `interoperabilidad`.
+- `viral_animation_prompt`: el prompt listo para animar cualquier escena en 16 looks (pixel art, pizarra, boceto luminoso, PS2 low poly, cómic, vector plano, línea minimalista, CGI, bloques, 3D explicativo, collage estilo Vox, papel recortado, plastilina, neón, voxel y cine 3D), para HTML con three.js, HyperFrames, Remotion, Blender o vídeo con IA.
+- Guías nuevas: `animacion_estilos`, `blender_personajes`, `interoperabilidad`, `curvas_animacion` y `recetas_virales`.

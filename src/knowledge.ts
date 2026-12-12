@@ -271,7 +271,9 @@ export const GUIDE_TOPICS = [
   "ia_video",
   "animacion_estilos",
   "blender_personajes",
-  "interoperabilidad"
+  "interoperabilidad",
+  "curvas_animacion",
+  "recetas_virales"
 ] as const;
 export type GuideTopic = (typeof GUIDE_TOPICS)[number];
 
@@ -480,7 +482,30 @@ editor_setup_project crea "Vídeos para editar" con 1 Material grabado, 2 Refere
 - video-use de Browser Use (editar conversando): transcribe con ElevenLabs (clave de pago) y necesita Python.
 - Conector Higgsfield (https://mcp.higgsfield.ai/mcp): genera vídeo, imagen y voz con IA desde Claude; Shorts Studio crea vídeos de plantilla con tus fotos y tu guion. Necesita suscripción de pago y gasta créditos. Lo generado se monta después con el editor local.
 - Hoja de marca: editor_style_sheet guarda un HTML con la paleta, los subtítulos de ejemplo y el ritmo de tu estilo.
-En la app de Claude, las skills se añaden en Personalizar → Skills y los conectores en Personalizar → Conectores. editor_check_complements dice qué tienes y cómo añadir lo que falta; instalar-extras.bat los ofrece uno a uno.`
+En la app de Claude, las skills se añaden en Personalizar → Skills y los conectores en Personalizar → Conectores. editor_check_complements dice qué tienes y cómo añadir lo que falta; instalar-extras.bat los ofrece uno a uno.`,
+  curvas_animacion: `# Curvas de animación (easing): por qué tus animaciones parecen baratas
+Si todo se mueve a la misma velocidad (lineal), parece de PowerPoint. En la vida real nada arranca ni frena de golpe.
+| Curva | Qué hace | Cuándo | GSAP | Remotion | Blender | CapCut |
+|---|---|---|---|---|---|---|
+| Ease out | Llega rápido y frena | Entradas (texto, iconos) | power2.out | Easing.out(Easing.cubic) | Bézier + Ease Out | Keyframe → Ease out |
+| Ease in | Arranca despacio y se va rápido | Salidas | power2.in | Easing.in(...) | Ease In | Ease in |
+| Easy ease (in-out) | Lento–rápido–lento | Desplazamientos y cámara | power2.inOut | Easing.inOut(...) | Ease In and Out | Ease in out |
+| Golpe (speed ramp) | Lento, rapidísimo en el medio, lento | Transiciones con impacto | expo.inOut | Easing.inOut(Easing.exp) | Expo In-Out | Curva de velocidad "Montaje" |
+| Rebote (overshoot) | Se pasa y vuelve | Logos, botones, stickers | back.out(1.7) | spring({damping: 10}) | Back / Elastic | Animación "Rebote" |
+Reglas: entradas de 6–10 fotogramas, salidas más cortas (4–6); escalona elementos 2–4 fotogramas (stagger); un movimiento principal a la vez; texto letra a letra o palabra a palabra con la voz.
+En el editor local, editor_motion_overlay genera contadores, títulos y barras con estas curvas y fondo transparente para CapCut.`,
+
+  recetas_virales: `# Recetas de vídeos virales hechos con Claude (vistas en TikTok, dic. 2026)
+1. **Método de carpetas:** Material grabado / Referencias / Mi estilo (3–5 vídeos o 5 imágenes) / Resultados. Claude saca tu estilo y edita todo (editor_setup_project, editor_style_from_images, editor_edit_folder).
+2. **Copiar un vídeo exacto:** vídeo en bruto + vídeo de referencia → "quiero que copies exactamente este estilo" (editor_analyze_reference + editor_plan_edit).
+3. **Misma escena en 10 estilos:** pixel art, pizarra, boceto luminoso, PS2, cómic, vector plano, línea minimalista, CGI, LEGO, 3D explicativo; un prompt por estilo (viral_animation_prompt).
+4. **Low poly retro con mascota:** three.js en un solo HTML; 300 triángulos, sombreado plano, texturas de 64 px pintadas por código, render 270×480 sin suavizado, vértices a rejilla + tramado, cortar el modelo y etiquetar una parte, pose nueva en cada frase (look ps2_low_poly).
+5. **Collage estilo Vox:** fotos recortadas, papel rasgado, semitono, mapas con zoom y paralaje (look collage_vox); con IA de vídeo (Higgsfield/Seedance) o HyperFrames.
+6. **Texto detrás de lo que enseñas:** genera fondo, suelo y objeto como capas separadas; texto muy grueso con sombra entre el fondo y el objeto; entra palabra a palabra. Plantilla parallax_imagenes con text + text_behind (o Embedded Captions para vídeo real).
+7. **Anuncio de producto 3D (Claude + Blender):** primero blockout en gris (cámaras y movimiento), luego materiales y luz. Planos: macro de la etiqueta con gotas de condensación, producto que cae y gira, fila de variantes, explosión de color, cierre con logo y eslogan sobre fondo de marca. Plantilla producto_giratorio como base.
+8. **Claude + CapCut:** Claude genera las animaciones (contadores, gráficos, títulos) con fondo transparente y tú las arrastras a CapCut (editor_motion_overlay, editor_blender_render).
+9. **Avatar con IA:** Higgsfield Shorts Studio: plantilla + 5 fotos tuyas + guion → vídeo hablado; móntalo después con subtítulos y música.
+10. **Sonido:** cada movimiento importante lleva su efecto (whoosh, pop, impacto). Sin sonido la animación pierde la mitad.`
 };
 
 export interface ChecklistItem {

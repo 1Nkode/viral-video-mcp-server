@@ -12,6 +12,7 @@ const EXPECTED_TOOLS = [
   "viral_analyze_script",
   "viral_animation_coach",
   "viral_animation_plan",
+  "viral_animation_prompt",
   "viral_animation_tools",
   "viral_blender_script",
   "viral_build_edit_plan",
@@ -214,6 +215,12 @@ async function exercise(client: Client, label: string) {
   assert.ok(text(bs).includes("PLANTILLA_OK") && text(bs).includes("```python"), `${label}: blender script`);
   const tl = await raw("viral_animation_tools", { category: "captura_movimiento" });
   assert.ok(text(tl).includes("Rokoko"), `${label}: tools`);
+  const lp = await raw("viral_animation_prompt", { scene: "un mapache con traje amarillo explica un volcán", look: "ps2_low_poly", script: "Hola. Esto es un volcán." });
+  assert.ok(text(lp).includes("270×480") && text(lp).includes("vertical 9:16"), `${label}: look prompt`);
+  const ll = await raw("viral_animation_prompt", { scene: "paracaidista en la ciudad" });
+  assert.ok(text(ll).includes("Voxel") && text(ll).includes("Pizarra"), `${label}: looks list`);
+  const ge = await raw("viral_get_guide", { topic: "curvas_animacion" });
+  assert.ok(text(ge).includes("back.out"), `${label}: easing guide`);
   const g = await raw("viral_get_guide", { topic: "interoperabilidad" });
   assert.ok(text(g).includes("ProRes 4444"), `${label}: interop guide`);
 

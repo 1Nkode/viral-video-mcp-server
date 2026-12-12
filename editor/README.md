@@ -72,7 +72,7 @@ Si tienes Blender 5.1 o superior instalado, `editor_blender_render` renderiza en
 - `texto_cinetico`: frases en 3D palabra a palabra, sincronizadas con los subtítulos;
 - `producto_giratorio`: tu modelo de Tripo o Meshy, o un móvil de ejemplo con tu pantalla;
 - `logo_rebote`: logo o sticker con squash & stretch, con fondo transparente;
-- `parallax_imagenes`: tus imágenes en capas con profundidad;
+- `parallax_imagenes`: tus imágenes en capas con profundidad, con texto opcional detrás del objeto de delante;
 - `personaje_animado`: personaje con esqueleto de Mixamo, Tripo, Meshy o AccuRIG, con sus animaciones encadenadas;
 - `lienzo_2d`: Grease Pencil listo para dibujar en vertical;
 - `escena_vertical`: escena base.
