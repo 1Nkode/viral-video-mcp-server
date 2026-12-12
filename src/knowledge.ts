@@ -277,7 +277,8 @@ export const GUIDE_TOPICS = [
   "principios_disney",
   "dibujo_y_estilo",
   "diseno_web",
-  "estilo_spider"
+  "estilo_spider",
+  "edicion_pro"
 ] as const;
 export type GuideTopic = (typeof GUIDE_TOPICS)[number];
 
@@ -650,7 +651,28 @@ Aprende las técnicas, no copies los personajes: usa personajes, logos y textos 
 
 ## Cuándo usar cada uno en redes
 - **Acción TV limpia:** contenido rápido y claro, personajes de marca, series de episodios cortos.
-- **Cómic 3D multiverso:** momentos "wow" de 3–8 s, intros, anuncios de producto con energía, gaming y deporte. Úsalo en golpes concretos; un vídeo entero con todos los efectos cansa.`
+- **Cómic 3D multiverso:** momentos "wow" de 3–8 s, intros, anuncios de producto con energía, gaming y deporte. Úsalo en golpes concretos; un vídeo entero con todos los efectos cansa.`,
+
+  edicion_pro: `# Flujo de edición profesional (de bruto a publicado)
+Técnica por técnica en viral_pro_techniques; revisión de tu edición en viral_polish_review.
+
+1. **Ordena el material:** carpetas (bruto, B-roll, música, efectos) y apunta los mejores momentos.
+2. **Montaje en bruto (historia):** primero que se entienda. Gancho → desarrollo → remate (estructura_hpc). Corta por emoción antes que por técnica.
+3. **Ritmo:** quita silencios cortando entre respiraciones; cambia algo cada 1–3 s (corte, punch-in del 10–15 %, B-roll, texto).
+4. **Cortes finos:** corta en la acción, cortes J y L para suavizar, match cuts solo con intención, sujeto centrado en secuencias rápidas, cortes en los beats fuertes.
+5. **Sonido:** tono de sala continuo, capas (grave + impacto + detalle), whoosh que acaba en el golpe, música con ducking bajo la voz, fundidos y −14 LUFS.
+6. **Color:** corrige (exposición, balance, contraste, igualar planos, piel en su línea) y después el look, suave; paleta por partes según la emoción.
+7. **Luz y sombras (en 3D, animación y overlays):** key, relleno y contraluz; proporción 2:1 natural u 8:1 dramática; sombras de contacto y del mismo color, dureza y dirección que las reales.
+8. **Efectos e integración:** iguala negros y blancos, light wrap, grano, bordes limpios, mismo desenfoque y motion blur.
+9. **Gráficos y subtítulos:** 2–4 palabras, palabra clave en tu color, zona segura, curvas de animación (curvas_animacion).
+10. **Acabado:** grano fino, viñeta suave, continuidad de color y volumen.
+11. **Exporta y revisa:** 1080×1920 al fps de origen; míralo en el móvil sin sonido y luego con auriculares.
+
+## Lo que aprendemos de los montajes premiados
+- **Mad Max: Fury Road (Óscar al montaje 2016):** lo importante siempre en el centro del encuadre para cortar muy rápido sin perder al espectador.
+- **Whiplash (Óscar 2015):** cortes que golpean con la música como si fuera una pelea.
+- **Todo a la vez en todas partes (Óscar 2023):** cada universo con su gramática de género (música, formato, color y ritmo) para que los saltos no desorienten.
+- **Walter Murch (In the Blink of an Eye):** emoción > historia > ritmo > mirada > plano 2D > espacio 3D.`
 };
 
 export interface ChecklistItem {

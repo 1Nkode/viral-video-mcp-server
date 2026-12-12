@@ -4,6 +4,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { CONNECTORS, connectorLine, GOAL_LABELS, GOALS, recommendConnectors } from "./connectors.js";
+import { CRAFT, CRAFT_AREAS, polishReview } from "./craft.js";
 import { FILMS, UNIVERSAL_LESSONS } from "./films.js";
 import { findResources, LEARN_PATHS, LEARN_TOPIC_LABELS, LEARN_TOPICS } from "./courses.js";
 import { buildDesignMd, characterSheet, DRAW_STYLE_IDS, DRAW_STYLES, PERSONALITIES, SHAPE_LANGUAGE } from "./drawing.js";
@@ -217,6 +218,63 @@ Call it WITHOUT answers the first time a user starts using this MCP, or asks wha
             `- **En tus vídeos:** ${f.en_video_corto}`,
             f.look ? `- **Look para viral_animation_prompt:** \`${f.look}\`` : ""
           ])
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_pro_techniques",
+    {
+      title: "Técnicas de edición profesional",
+      description: `Professional editing craft (Spanish), area by area: ${CRAFT_AREAS.join(", ")} — cutting (Murch's rule of six, cut on action, J/L cuts, match cuts, invisible cuts, centre framing, cutting to music), short-form retention, colour correction and grading (scopes, skin-tone line), lighting (three-point, key/fill ratios, motivated light, colour temperature), shadows (contact, density, colour), compositing (black levels, light wrap, grain, edges), sound (room tone, layers, whooshes, mix, LUFS) and finishing (grain, safe zones, captions, export, final check). Each technique: what it is, how to do it, typical mistake.`,
+      inputSchema: z.strictObject({
+        area: z.enum(["todas", ...CRAFT_AREAS]).default("todas"),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ area, response_format }) => {
+      const ids = area === "todas" ? [...CRAFT_AREAS] : [area];
+      const data = Object.fromEntries(ids.map(id => [id, CRAFT[id]]));
+      return reply(response_format, data, () =>
+        md([
+          "# Edición profesional: técnicas y detalles",
+          ...ids.flatMap(id => {
+            const a = CRAFT[id];
+            return [
+              `\n## ${a.nombre}`,
+              `**Regla de oro:** ${a.regla_de_oro}`,
+              ...a.tips.map(t => `- **${t.tecnica}:** ${t.que_es} _Cómo:_ ${t.como} _Error típico:_ ${t.error}`),
+              a.referentes ? `_Referentes: ${a.referentes}_` : ""
+            ];
+          })
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_polish_review",
+    {
+      title: "Revisión de pulido antes de publicar",
+      description: "Review a described edit (what you cut, sounds, colour, light, shadows, captions, effects) against professional craft and get a score plus prioritised fixes with exact how-to. Works from the user's description; it does not watch the video. Use it after viral_build_edit_plan or before publishing.",
+      inputSchema: z.strictObject({
+        description: z.string().min(10).max(6000).describe("Describe tu edición: cómo empieza, cortes, música, efectos de sonido, color, luz, sombras, subtítulos, efectos"),
+        kind: z.enum(["hablado", "animacion", "producto", "general"]).default("general"),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ description, kind, response_format }) => {
+      const r = polishReview(description, kind);
+      return reply(response_format, r, () =>
+        md([
+          `# Revisión de pulido: ${r.puntuacion}/100`,
+          r.bien.length ? `**Ya cuidas:** ${r.bien.join(", ")}.` : "",
+          r.mejoras.length ? "\n## Mejoras, por prioridad" : "\nTodo lo esencial está cubierto. Haz la revisión final en el móvil sin sonido.",
+          ...r.mejoras.map(m => `- **[${m.prioridad}] ${m.tecnica}** (${m.area}): ${m.como}`),
+          "\n_La revisión se basa en tu descripción, no ve el vídeo. Para más detalle: viral_pro_techniques._"
         ])
       );
     }

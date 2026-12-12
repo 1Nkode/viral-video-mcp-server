@@ -36,7 +36,9 @@ const EXPECTED_TOOLS = [
   "viral_log_video",
   "viral_my_insights",
   "viral_open_source_repos",
+  "viral_polish_review",
   "viral_prepublish_checklist",
+  "viral_pro_techniques",
   "viral_recommend_length",
   "viral_update_stats"
 ];
@@ -262,6 +264,10 @@ async function exercise(client: Client, label: string) {
   assert.ok(text(ft1).includes("luz_volumetrica_2d") && !text(ft1).includes("Arcane"), `${label}: one film`);
   const lk = await raw("viral_animation_prompt", { scene: "una tetera que cobra vida", look: "cuaderno_garabatos" });
   assert.ok(text(lk).includes("doodle"), `${label}: doodle look`);
+  const pt = await raw("viral_pro_techniques", {});
+  assert.ok(text(pt).includes("Murch") && text(pt).includes("Light wrap") && text(pt).includes("LUFS"), `${label}: pro techniques`);
+  const pr2 = await raw("viral_polish_review", { description: "Empieza con el resultado, cortes en el beat, subtítulos grandes", kind: "producto", response_format: "json" });
+  assert.ok(text(pr2).includes("Sombra de contacto") && text(pr2).includes("alta"), `${label}: polish review`);
   const gw = await raw("viral_get_guide", { topic: "diseno_web" });
   assert.ok(text(gw).includes("stitch.googleapis.com"), `${label}: web guide`);
   const g = await raw("viral_get_guide", { topic: "interoperabilidad" });

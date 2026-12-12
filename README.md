@@ -119,5 +119,7 @@ Herramientas para vídeos animados, con conocimiento actualizado a diciembre de 
 - `viral_design_md`: crea el DESIGN.md de tu marca (formato abierto de Google Labs) para que webs, miniaturas y vídeos compartan colores, tipografía y movimiento; avisa de contrastes bajos.
 - `viral_learning_path`: dónde aprender a dibujar, animar, usar Blender, editar y contar historias (Pixar in a Box, Blender Studio, Blender Guru, Toon Boom, DaVinci Resolve, School of Motion, Drawabox, Proko…), con precio, nivel e idioma, y una ruta de 4 semanas por tema.
 - `viral_film_techniques`: técnicas de películas y series de animación premiadas (KPop Demon Hunters, Flow, El chico y la garza, El viaje de Chihiro, Spider-Verse, Pinocho de del Toro, Pixar, Robot salvaje, El Gato con Botas, Klaus, Arcane, Los Mitchell) explicadas y aplicadas a Blender, CapCut y código. Solo técnicas, nunca personajes.
+- `viral_pro_techniques`: edición profesional por áreas: montaje (regla de seis de Murch, corte en la acción, J/L, match cut, encuadre centrado), retención, color (scopes, línea de piel), iluminación, sombras, composición (light wrap, grano, negros), sonido y acabado.
+- `viral_polish_review`: describe tu edición y te da una nota y las mejoras por prioridad antes de publicar.
 - Prompt `configurar_mi_estudio`: la bienvenida en un clic.
 - Guías nuevas: `animacion_estilos`, `blender_personajes`, `interoperabilidad`, `curvas_animacion` y `recetas_virales`.
