@@ -66,6 +66,9 @@ echo  ============================================================
 echo   Conector publico ^(consejo de audiencia, memoria, animacion^):
 echo   Claude ^> Personalizar ^> Conectores ^> Anadir conector personalizado
 echo   https://viral-video-mcp-server.nksleepp.workers.dev/mcp
+echo.
+echo   Opcional, video generado con IA ^(suscripcion de pago^): Higgsfield
+echo   https://mcp.higgsfield.ai/mcp
 echo  ============================================================
 echo.
 pause

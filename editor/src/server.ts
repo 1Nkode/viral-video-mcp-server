@@ -16,13 +16,13 @@ import { findBlender, renderTemplate } from "./blender.js";
 import { exportPlan } from "./exports.js";
 import { complementsText, detectComplements } from "./complements.js";
 import { getJob, listJobs, startJob, waitJob, type Content, type Job } from "./jobs.js";
-import { imagesSheet, isVideo, listFiles, PROJECT_FOLDERS, setupProject, styleFromImages } from "./project.js";
+import { buildStyleSheetHtml, imagesSheet, isVideo, listFiles, PROJECT_FOLDERS, setupProject, styleFromImages } from "./project.js";
 import { TEMPLATE_IDS, TEMPLATE_INFO, type TemplateId, type TemplateParams } from "./shared/blender-templates.js";
 import { getStyle, listStyles, mergeStyle, PRESETS, saveStyle, slug, styleSummary, type StyleOverrides, type StyleProfile } from "./styles.js";
 import { TRANSCRIBE_MODEL } from "./transcribe.js";
 
 export const EDITOR_NAME = "viral-video-editor";
-export const EDITOR_VERSION = "0.3.0";
+export const EDITOR_VERSION = "0.3.1";
 
 const color = z.string().regex(/^#?[0-9a-fA-F]{6}$/).describe("Color en hex, p. ej. #FFE600");
 const styleOverridesSchema = z
@@ -565,6 +565,29 @@ Use preview=true (half resolution) first. For kinetic text synced to speech, pas
           return [text(lines.join("\n"))];
         });
         return jobReply(await waitJob(job, 45_000));
+      } catch (e) {
+        return fail(e);
+      }
+    }
+  );
+
+  server.registerTool(
+    "editor_style_sheet",
+    {
+      title: "Hoja de marca",
+      description: "Write a brand/style sheet (HTML) for a saved style: palette swatches, a caption preview in its font, colors and position, plus pace, zoom, color grading and audio finish. Saves it in the project's Resultados folder (or next to the styles) and returns the path; open it with editor_open_file.",
+      inputSchema: z.strictObject({ style: z.string().default("mi_estilo"), output_dir: pathSchema.optional() }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    },
+    async ({ style, output_dir }) => {
+      try {
+        const st = getStyle(style);
+        const pal = (st.notes.find(n => n.startsWith("Paleta:")) ?? "").replace("Paleta:", "").trim().split(/\s+/).filter(x => /^#[0-9A-F]{6}$/i.test(x));
+        const dir = output_dir ? cleanPath(output_dir) : setupProject().folders.resultados;
+        mkdirSync(dir, { recursive: true });
+        const file = join(dir, `hoja_de_marca_${st.name}.html`);
+        writeFileSync(file, buildStyleSheetHtml(st, pal), "utf8");
+        return { content: [text(`Hoja de marca guardada: ${file}\n\n${styleSummary(st)}`)] };
       } catch (e) {
         return fail(e);
       }

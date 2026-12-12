@@ -478,6 +478,8 @@ editor_setup_project crea "Vídeos para editar" con 1 Material grabado, 2 Refere
 - Remotion (títulos y animaciones con código): npx skills add remotion-dev/skills. Gratis para particulares y empresas pequeñas.
 - HyperFrames de HeyGen (HTML a vídeo, motion graphics) y su skill Embedded Captions (subtítulos detrás de la persona): npx skills add heygen-com/hyperframes. Necesita Node 22+ y FFmpeg. También hay un conector oficial de HyperFrames de HeyGen para Claude.ai.
 - video-use de Browser Use (editar conversando): transcribe con ElevenLabs (clave de pago) y necesita Python.
+- Conector Higgsfield (https://mcp.higgsfield.ai/mcp): genera vídeo, imagen y voz con IA desde Claude; Shorts Studio crea vídeos de plantilla con tus fotos y tu guion. Necesita suscripción de pago y gasta créditos. Lo generado se monta después con el editor local.
+- Hoja de marca: editor_style_sheet guarda un HTML con la paleta, los subtítulos de ejemplo y el ritmo de tu estilo.
 En la app de Claude, las skills se añaden en Personalizar → Skills y los conectores en Personalizar → Conectores. editor_check_complements dice qué tienes y cómo añadir lo que falta; instalar-extras.bat los ofrece uno a uno.`
 };
 

@@ -38,6 +38,14 @@ export async function detectComplements(): Promise<Complement[]> {
       como: `En Claude: Personalizar → Conectores → Añadir conector personalizado → ${PUBLIC_MCP}`
     },
     {
+      id: "higgsfield",
+      nombre: "Conector Higgsfield (vídeo con IA)",
+      para: "Generar vídeos, imágenes y voces con IA (Shorts Studio: plantillas con tus fotos y tu guion)",
+      instalado: null,
+      como: "En Claude: Personalizar → Conectores → Añadir conector personalizado → nombre Higgsfield → https://mcp.higgsfield.ai/mcp → iniciar sesión",
+      nota: "Necesita una suscripción de pago de Higgsfield; cada generación gasta créditos. Sus vídeos se pueden montar luego con este editor (como clips o B-roll)."
+    },
+    {
       id: "remotion",
       nombre: "Skills de Remotion",
       para: "Títulos, tarjetas y animaciones hechas con código (React)",

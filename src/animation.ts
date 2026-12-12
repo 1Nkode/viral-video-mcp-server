@@ -227,7 +227,7 @@ export const STYLE_INFO: Record<AnimationStyle, StyleInfo> = {
     dificultad: "principiante",
     horas_30s: "1–4 h",
     herramientas: {
-      principiante: "Genera la imagen, pásala a vídeo (5–10 s por plano) y monta en CapCut",
+      principiante: "Genera la imagen, pásala a vídeo (5–10 s por plano) y monta en CapCut; o el conector Higgsfield desde Claude (plantillas de Shorts Studio con tus fotos)",
       intermedio: "Hoja de personaje fija + mismas referencias en cada plano para mantener consistencia",
       avanzado: "Combinar con Blender: layout 3D para planos exactos y la IA para el acabado"
     },
@@ -439,6 +439,9 @@ export const TOOLS: Record<string, Tool[]> = {
     { nombre: "QuickMagic / Mocai", para: "Mocap desde un solo vídeo, incluidas manos", precio: "Gratis limitado + pago", exporta: "FBX, BVH", nivel: "intermedio" },
     { nombre: "FreeMoCap", para: "Mocap gratis y local con varias cámaras", precio: "Gratis", exporta: "BVH, Blender", nivel: "avanzado" },
     { nombre: "BlendCap (add-on)", para: "Cuerpo, manos y cara desde un vídeo, local dentro de Blender", precio: "Pago", exporta: "Blender", nivel: "intermedio" }
+  ],
+  generacion_ia: [
+    { nombre: "Higgsfield (conector MCP)", para: "Vídeo, imagen y voz con IA desde Claude (30+ modelos: Veo, Sora, Kling, Seedance…); Shorts Studio con plantillas a partir de tus fotos y tu guion", precio: "Suscripción de pago; cada generación gasta créditos", exporta: "MP4, PNG, audio", nivel: "principiante" }
   ],
   editores: [
     { nombre: "CapCut", para: "Montaje rápido, keyframes, subtítulos; importa SRT en escritorio y web (no en móvil)", precio: "Gratis + Pro", exporta: "MP4", nivel: "principiante" },

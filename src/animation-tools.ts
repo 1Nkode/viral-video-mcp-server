@@ -430,7 +430,7 @@ If the user shares reference images, describe them in 'references' (style, color
       title: "Herramientas de animación",
       description: "List animation tools by category (image to 3D, rigging, animation libraries, AI motion capture, editors) with price, what they export and level (content in Spanish). Use it to recommend tools that fit the user's budget and skill.",
       inputSchema: z.strictObject({
-        category: z.enum(["todas", "imagen_a_3d", "rigging", "animaciones", "captura_movimiento", "editores"]).default("todas"),
+        category: z.enum(["todas", "imagen_a_3d", "rigging", "animaciones", "captura_movimiento", "generacion_ia", "editores"]).default("todas"),
         level: z.enum(["todos", ...LEVELS]).default("todos"),
         response_format: formatSchema
       }),

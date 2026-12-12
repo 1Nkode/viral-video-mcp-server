@@ -1,6 +1,6 @@
 {
   "name": "viral-video-editor-mcp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Editor de vídeo local (MCP) que copia el estilo de vídeos virales: cortes, subtítulos, zooms y música al ritmo. Funciona en tu ordenador con ffmpeg.",
   "type": "module",
   "main": "dist/index.js",

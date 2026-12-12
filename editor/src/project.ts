@@ -171,3 +171,32 @@ export async function imagesSheet(paths: string[]): Promise<Buffer> {
 }
 
 export { isImage };
+
+const escHtml = (s: string) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+/** Hoja de marca en HTML: paleta, subtítulos de ejemplo, ritmo y acabado de un estilo. */
+export function buildStyleSheetHtml(style: StyleProfile, palette: string[] = []): string {
+  const c = style.captions;
+  const cols = palette.length ? palette : [c.highlight, c.color, c.outline_color];
+  const sample = c.uppercase ? "ASÍ SE VEN TUS SUBTÍTULOS" : "Así se ven tus subtítulos";
+  const words = sample.split(" ");
+  const pos = c.position === "center" ? "center" : c.position === "lower" ? "flex-end" : "flex-start";
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hoja de marca · ${escHtml(style.name)}</title>
+<style>body{margin:0;font:16px/1.5 system-ui,Segoe UI,sans-serif;background:#111;color:#eee}main{max-width:900px;margin:auto;padding:32px 20px;display:grid;gap:24px;grid-template-columns:300px 1fr}
+h1{grid-column:1/-1;margin:0;font-size:28px}.phone{aspect-ratio:9/16;border-radius:24px;background:linear-gradient(160deg,#333,#555);display:flex;flex-direction:column;justify-content:${pos};padding:${c.position === "lower" ? "0 0 22%" : c.position === "upper" ? "18% 0 0" : "0"};overflow:hidden}
+.cap{text-align:center;font-family:'${escHtml(c.font)}',Impact,sans-serif;font-weight:900;font-size:${Math.round(c.font_size / 3.6)}px;color:${c.color};-webkit-text-stroke:${Math.max(1, Math.round(c.outline / 3))}px ${c.outline_color};paint-order:stroke;padding:0 12px}
+.cap b{color:${c.highlight}}.sw{display:flex;gap:10px;flex-wrap:wrap}.sw div{width:84px;height:84px;border-radius:12px;display:flex;align-items:flex-end;padding:6px;box-sizing:border-box;font:12px monospace;color:#fff;text-shadow:0 1px 2px #000}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}dt{color:#999}</style></head><body><main>
+<h1>Hoja de marca: ${escHtml(style.name)}</h1>
+<div class="phone"><div class="cap">${words.slice(0, Math.max(1, c.words_per_line)).map((w, i) => (i === 1 || words.length === 1 ? `<b>${escHtml(w)}</b>` : escHtml(w))).join(" ")}</div></div>
+<section><h2>Paleta</h2><div class="sw">${cols.map(h => `<div style="background:${h}">${h}</div>`).join("")}</div>
+<h2>Estilo</h2><dl>
+<dt>Descripción</dt><dd>${escHtml(style.description)}</dd>
+<dt>Ritmo</dt><dd>un corte cada ~${style.pace.avg_shot_s} s</dd>
+<dt>Zoom</dt><dd>${style.zoom.mode === "none" ? "sin zoom" : `${style.zoom.mode === "punch" ? "de golpe" : "suave"}, ${Math.round(style.zoom.strength * 100)} %`}</dd>
+<dt>Subtítulos</dt><dd>${escHtml(c.font)} · ${c.words_per_line} palabras · ${c.position} · resaltado ${c.highlight} · ${c.animation}${c.uppercase ? " · MAYÚSCULAS" : ""}</dd>
+<dt>Color</dt><dd>contraste ${style.color.contrast} · saturación ${style.color.saturation} · brillo ${style.color.brightness}</dd>
+<dt>Audio</dt><dd>música ${Math.round(style.audio.music_volume * 100)} % · velocidad ${style.audio.speed ?? 1}x · ${style.audio.loudness_lufs === null ? "sin normalizar" : `${style.audio.loudness_lufs ?? -14} LUFS`}</dd>
+${style.notes.length ? `<dt>Notas</dt><dd>${style.notes.map(escHtml).join("<br>")}</dd>` : ""}
+</dl></section></main></body></html>`;
+}
