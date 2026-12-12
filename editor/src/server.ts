@@ -14,12 +14,15 @@ import { buildPlan, loadPlan, planSummary } from "./plan.js";
 import { renderPlan } from "./render.js";
 import { findBlender, renderTemplate } from "./blender.js";
 import { exportPlan } from "./exports.js";
+import { complementsText, detectComplements } from "./complements.js";
+import { getJob, listJobs, startJob, waitJob, type Content, type Job } from "./jobs.js";
+import { imagesSheet, isVideo, listFiles, PROJECT_FOLDERS, setupProject, styleFromImages } from "./project.js";
 import { TEMPLATE_IDS, TEMPLATE_INFO, type TemplateId, type TemplateParams } from "./shared/blender-templates.js";
 import { getStyle, listStyles, mergeStyle, PRESETS, saveStyle, slug, styleSummary, type StyleOverrides, type StyleProfile } from "./styles.js";
 import { TRANSCRIBE_MODEL } from "./transcribe.js";
 
 export const EDITOR_NAME = "viral-video-editor";
-export const EDITOR_VERSION = "0.2.0";
+export const EDITOR_VERSION = "0.3.0";
 
 const color = z.string().regex(/^#?[0-9a-fA-F]{6}$/).describe("Color en hex, p. ej. #FFE600");
 const styleOverridesSchema = z
@@ -44,7 +47,16 @@ const styleOverridesSchema = z
         box: z.boolean().optional()
       })
       .optional(),
-    audio: z.object({ music_volume: z.number().min(0).max(1).optional(), duck: z.boolean().optional(), beat_sync: z.boolean().optional(), beats_per_cut: z.number().int().min(1).max(8).optional() }).optional(),
+    audio: z
+      .object({
+        music_volume: z.number().min(0).max(1).optional(),
+        duck: z.boolean().optional(),
+        beat_sync: z.boolean().optional(),
+        beats_per_cut: z.number().int().min(1).max(8).optional(),
+        speed: z.number().min(0.75).max(1.5).optional().describe("Velocidad final sin cambiar el tono de voz (1.1–1.2 = más dinámico)"),
+        loudness_lufs: z.number().min(-24).max(-8).nullable().optional().describe("Volumen final; -14 es lo habitual en redes; null = no tocar")
+      })
+      .optional(),
     silence: z.object({ max_pause_s: z.number().min(0.05).max(2).optional(), remove_fillers: z.boolean().optional() }).optional(),
     color: z.object({ contrast: z.number().min(0.7).max(1.5).optional(), saturation: z.number().min(0).max(2).optional(), brightness: z.number().min(-0.2).max(0.2).optional() }).optional(),
     notes: z.array(z.string()).optional()
@@ -78,11 +90,23 @@ function fail(e: unknown) {
 
 const DRAFT_DIR = join(DATA_DIR, "drafts");
 
+function jobReply(job: Job) {
+  if (job.status === "terminado") return { content: (job.result ?? []) as Content[] };
+  if (job.status === "error") return fail(new Error(job.error));
+  const secs = Math.round((Date.now() - job.started) / 1000);
+  return {
+    content: [
+      text(`⏳ Sigue trabajando: ${job.title} (${secs} s). Trabajo ${job.id}.\n${job.log.slice(-3).join("\n")}\nConsulta con editor_job_status job_id="${job.id}".`)
+    ]
+  };
+}
+
 export function createEditorServer(): McpServer {
   const server = new McpServer(
     { name: EDITOR_NAME, version: EDITOR_VERSION },
     {
       instructions: `Editor de vídeo vertical local (TikTok, Reels, Shorts). Flujo recomendado:
+0) Método de carpetas: editor_setup_project crea "Vídeos para editar" (Material grabado, Referencias, Mi estilo, Resultados); editor_style_from_images saca el estilo de las imágenes de "Mi estilo"; editor_edit_folder edita todo el material y lo deja en Resultados.
 1) editor_analyze_reference con un vídeo viral que guste al usuario → mira los fotogramas, rellena el estilo de subtítulos/zoom y guárdalo con editor_save_style. (O usa un estilo predefinido de editor_list_styles.)
 2) editor_analyze_footage con las grabaciones → lee la transcripción y decide qué sobra (drop_ranges).
 3) editor_plan_edit → si está disponible el conector "Vídeo viral", pasa el resumen a viral_council_convene / viral_council_verdict y aplica sus mejoras regenerando el plan.
@@ -115,7 +139,9 @@ Responde al usuario en su idioma (normalmente español).`
               `- Subtítulos (libass): ${libass ? "sí" : "no disponible: los subtítulos no se podrán quemar"}`,
               `- Blender: ${findBlender() ?? "no encontrado (instálalo desde blender.org o indica blender_path)"}`,
               `- Transcripción: Whisper local (${TRANSCRIBE_MODEL}); se descarga una vez la primera vez que se usa`,
-              `- Datos (estilos, planes, transcripciones): ${DATA_DIR}`
+              `- Datos (estilos, planes, transcripciones): ${DATA_DIR}`,
+              "",
+              complementsText(await detectComplements())
             ].join("\n")
           )
         ]
@@ -303,24 +329,23 @@ Before rendering, if the "Vídeo viral" connector is available, pass this summar
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },
-    async ({ plan_id, preview, output_path }, ctx) => {
+    async ({ plan_id, preview, output_path }) => {
       try {
         const plan = loadPlan(plan_id);
-        const token = (ctx as { mcpReq?: { _meta?: { progressToken?: string | number } } })?.mcpReq?._meta?.progressToken;
-        const notify = (ctx as { mcpReq?: { notify?: (n: unknown) => Promise<void> } })?.mcpReq?.notify;
-        const r = await renderPlan(plan, {
-          preview,
-          output: output_path ? cleanPath(output_path) : undefined,
-          onProgress: (done, total) => {
-            if (token !== undefined && notify) void notify({ method: "notifications/progress", params: { progressToken: token, progress: done, total } }).catch(() => {});
-          }
-        });
-        return {
-          content: [
+        const job = startJob(`Render ${preview ? "vista previa " : ""}del plan ${plan.id}`, async log => {
+          const r = await renderPlan(plan, {
+            preview,
+            output: output_path ? cleanPath(output_path) : undefined,
+            onProgress: (done, total) => {
+              if (done % 10 === 0 || done === total) log(`plano ${done}/${total}`);
+            }
+          });
+          return [
             text(`Vídeo ${preview ? "de vista previa " : ""}listo: ${r.output}\n- ${r.duration.toFixed(1)} s · ${r.width}x${r.height} · renderizado en ${r.seconds} s\n${preview ? "Si te gusta, renderiza sin preview para la versión final." : "Ábrelo con editor_open_file o desde la carpeta."}`),
             ...images(r.frames)
-          ]
-        };
+          ];
+        });
+        return jobReply(await waitJob(job, 45_000));
       } catch (e) {
         return fail(e);
       }
@@ -374,30 +399,52 @@ Use preview=true (half resolution) first. For kinetic text synced to speech, pas
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },
-    async ({ template, params, preview, output_path, blender_path }, ctx) => {
+    async ({ template, params, preview, output_path, blender_path }) => {
       try {
-        const token = (ctx as { mcpReq?: { _meta?: { progressToken?: string | number } } })?.mcpReq?._meta?.progressToken;
-        const notify = (ctx as { mcpReq?: { notify?: (n: unknown) => Promise<void> } })?.mcpReq?.notify;
         const fixed = Object.fromEntries(Object.entries(params as Record<string, unknown>).map(([k, v]) => [k, typeof v === "string" && /path$|_path$/.test(k) ? cleanPath(v) : Array.isArray(v) && /paths$|layers$/.test(k) ? v.map(x => (typeof x === "string" ? cleanPath(x) : x)) : v]));
-        const r = await renderTemplate(template as TemplateId, fixed as TemplateParams, {
-          preview,
-          output: output_path ? cleanPath(output_path) : undefined,
-          blenderPath: blender_path ? cleanPath(blender_path) : undefined,
-          onProgress: (done, total) => {
-            if (token !== undefined && notify) void notify({ method: "notifications/progress", params: { progressToken: token, progress: done, total } }).catch(() => {});
-          }
-        });
-        const info = await (await import("./ffmpeg.js")).probe(r.output);
-        const frames = await (await import("./analyze.js")).sampleFrames(r.output, info.duration, { sheet: 8 });
-        return {
-          content: [
+        const job = startJob(`Blender: ${template}`, async log => {
+          let last = 0;
+          const r = await renderTemplate(template as TemplateId, fixed as TemplateParams, {
+            preview,
+            output: output_path ? cleanPath(output_path) : undefined,
+            blenderPath: blender_path ? cleanPath(blender_path) : undefined,
+            onProgress: done => {
+              if (done - last >= 15) {
+                last = done;
+                log(`fotograma ${done}`);
+              }
+            }
+          });
+          const info = await (await import("./ffmpeg.js")).probe(r.output);
+          const frames = await (await import("./analyze.js")).sampleFrames(r.output, info.duration, { sheet: 8 });
+          return [
             text(`Animación lista: ${r.output}\n- ${r.frames} fotogramas · ${info.duration.toFixed(1)} s · ${info.width}x${info.height} · ${r.seconds} s de render (Blender: ${r.blender})${r.extra.length ? `\n- También: ${r.extra.join(", ")}` : ""}\nÚsala como clip en editor_plan_edit o ábrela con editor_open_file.`),
             ...images(frames)
-          ]
-        };
+          ];
+        });
+        return jobReply(await waitJob(job, 45_000));
       } catch (e) {
         return fail(e);
       }
+    }
+  );
+
+  server.registerTool(
+    "editor_job_status",
+    {
+      title: "Estado de un trabajo",
+      description: "Check a background job (folder edits and Blender renders run in the background when they take more than ~45 s). Returns progress, or the result when finished. Without job_id, lists recent jobs. Poll every 20–30 s; tell the user it is still working.",
+      inputSchema: z.strictObject({ job_id: z.string().optional(), wait_seconds: z.number().min(0).max(50).default(25).describe("Esperar hasta N segundos por si termina") }),
+      annotations: { readOnlyHint: true, openWorldHint: false }
+    },
+    async ({ job_id, wait_seconds }) => {
+      if (!job_id) {
+        const all = listJobs();
+        return { content: [text(all.length ? all.map(j => `- ${j.id} · ${j.title} · ${j.status}${j.log.length ? ` · ${j.log[j.log.length - 1]}` : ""}`).join("\n") : "No hay trabajos en esta sesión.")] };
+      }
+      const job = getJob(job_id);
+      if (!job) return fail(new Error(`No existe el trabajo ${job_id} (los trabajos se pierden si se reinicia Claude).`));
+      return jobReply(await waitJob(job, wait_seconds * 1000));
     }
   );
 
@@ -422,6 +469,117 @@ Use preview=true (half resolution) first. For kinetic text synced to speech, pas
         return fail(e);
       }
     }
+  );
+
+  server.registerTool(
+    "editor_setup_project",
+    {
+      title: "Crear carpeta de proyecto",
+      description: `Create the "Vídeos para editar" project folder on this computer with subfolders: ${Object.values(PROJECT_FOLDERS).join(", ")}, plus a LEEME.txt. The user drops raw videos in Material grabado, viral references in Referencias, ~5 style images in Mi estilo; results go to Resultados. Default location: the user's Videos folder.`,
+      inputSchema: z.strictObject({ path: pathSchema.optional().describe("Carpeta del proyecto (por defecto Vídeos\\Vídeos para editar)") }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    },
+    async ({ path }) => {
+      try {
+        const r = setupProject(path ? cleanPath(path) : undefined);
+        return { content: [text([`${r.created ? "Creada" : "Ya existía"}: ${r.path}`, ...Object.values(r.folders).map(f => `- ${f}`), "", "Pon tus vídeos en bruto en «1 Material grabado» y unas 5 imágenes de tu estilo en «3 Mi estilo». Después: editor_style_from_images y editor_edit_folder."].join("\n"))] };
+      } catch (e) {
+        return fail(e);
+      }
+    }
+  );
+
+  server.registerTool(
+    "editor_style_from_images",
+    {
+      title: "Estilo a partir de imágenes",
+      description: "Build and save an editing style from a few reference images (screenshots of videos the user likes, brand images): extracts the color palette, accent color (used to highlight captions), saturation/contrast/brightness grading and warmth. Returns a sheet of the images so YOU can also read caption fonts, position, size and framing — then refine with editor_save_style (base_style = this style's name). Pass a folder (e.g. the project's 'Mi estilo') or a list of images.",
+      inputSchema: z.strictObject({
+        name: z.string().min(1).max(48).default("mi_estilo"),
+        folder: pathSchema.optional().describe("Carpeta con las imágenes (p. ej. «3 Mi estilo»)"),
+        paths: z.array(pathSchema).max(20).optional(),
+        base_style: z.string().default("rapido_tiktok").describe("Estilo del que hereda ritmo, zoom y subtítulos")
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    },
+    async ({ name, folder, paths, base_style }) => {
+      try {
+        const imgs = paths?.length ? paths.map(cleanPath) : folder ? listFiles(cleanPath(folder), p => /\.(png|jpe?g|webp|bmp)$/i.test(p)) : [];
+        const r = await styleFromImages(imgs, name, base_style);
+        const sheet = await imagesSheet(imgs);
+        return {
+          content: [
+            text([`# Estilo «${r.style.name}» guardado`, `- Paleta: ${r.palette.join(" · ")}`, `- Acento (resaltado de subtítulos): ${r.accent}`, `- Saturación media ${r.avg_saturation} · brillo ${r.avg_brightness} · contraste ${r.contrast} · tono ${r.warmth}`, "", styleSummary(r.style), "", "Mira las imágenes y, si hace falta, ajusta subtítulos (posición, tamaño, mayúsculas, palabras por línea) con editor_save_style usando base_style=\"" + r.style.name + "\"."].join("\n")),
+            text(`Las ${Math.min(8, imgs.length)} imágenes de referencia:`),
+            { type: "image" as const, data: sheet.toString("base64"), mimeType: "image/jpeg" }
+          ]
+        };
+      } catch (e) {
+        return fail(e);
+      }
+    }
+  );
+
+  server.registerTool(
+    "editor_edit_folder",
+    {
+      title: "Editar la carpeta",
+      description: "Edit every raw video in the project's 'Material grabado' folder with a style and save the results in 'Resultados' (one edited video per raw video, or all joined into one). Optionally also exports SRT and a CapCut kit per video. Use preview=true first to check quickly. Long jobs: tell the user it may take a few minutes per video.",
+      inputSchema: z.strictObject({
+        project_path: pathSchema.optional().describe("Carpeta «Vídeos para editar» (por defecto la de editor_setup_project)"),
+        style: z.string().default("mi_estilo"),
+        style_overrides: styleOverridesSchema.optional(),
+        music_path: pathSchema.optional(),
+        target_seconds: z.number().min(3).max(600).optional(),
+        mode: z.enum(["uno_por_video", "unir"]).default("uno_por_video"),
+        preview: z.boolean().default(false),
+        export: z.array(z.enum(["srt", "otio", "captions_overlay", "capcut_kit"])).default([]),
+        language: z.string().optional()
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+    },
+    async a => {
+      try {
+        const proj = setupProject(a.project_path ? cleanPath(a.project_path) : undefined);
+        const videos = listFiles(proj.folders.material, isVideo);
+        if (!videos.length) return fail(new Error(`No hay vídeos en ${proj.folders.material}.`));
+        const style = mergeStyle(getStyle(a.style), a.style_overrides as StyleOverrides);
+        const groups = a.mode === "unir" ? [videos] : videos.map(v => [v]);
+        const job = startJob(`Editar ${groups.length} vídeo(s) con «${style.name}»`, async log => {
+          const lines: string[] = [`# ${groups.length} vídeo(s) con el estilo «${style.name}»`];
+          for (const [gi, g] of groups.entries()) {
+            const name = a.mode === "unir" ? "montaje" : g[0].split(/[\\/]/).pop()!.replace(/\.[^.]+$/, "");
+            log(`(${gi + 1}/${groups.length}) ${name}: analizando…`);
+            const out = join(proj.folders.resultados, `${name}_editado${a.preview ? "_vista_previa" : ""}.mp4`);
+            const plan = await buildPlan({ paths: g, style, musicPath: a.music_path ? cleanPath(a.music_path) : undefined, targetSeconds: a.target_seconds, language: a.language, outputPath: out });
+            log(`(${gi + 1}/${groups.length}) ${name}: renderizando ${plan.segments.length} planos…`);
+            const r = await renderPlan(plan, { preview: a.preview, output: out });
+            lines.push(`- ✅ ${r.output} · ${r.duration.toFixed(1)} s (plan ${plan.id})${plan.warnings.length ? ` · ⚠ ${plan.warnings.join(" ")}` : ""}`);
+            if (a.export.length) {
+              const ex = await exportPlan(plan, a.export, proj.folders.resultados);
+              lines.push(...ex.files.map(f => `   ↳ ${f}`));
+            }
+            log(`(${gi + 1}/${groups.length}) ${name}: listo`);
+          }
+          lines.push("", `Resultados en: ${proj.folders.resultados}`);
+          return [text(lines.join("\n"))];
+        });
+        return jobReply(await waitJob(job, 45_000));
+      } catch (e) {
+        return fail(e);
+      }
+    }
+  );
+
+  server.registerTool(
+    "editor_check_complements",
+    {
+      title: "Complementos",
+      description: "Check which complementary skills and tools are installed (Remotion, HyperFrames, Embedded Captions, video-use, Blender, the public 'Vídeo viral' connector) and how to add the missing ones.",
+      inputSchema: z.strictObject({}),
+      annotations: { readOnlyHint: true, openWorldHint: false }
+    },
+    async () => ({ content: [text(complementsText(await detectComplements()))] })
   );
 
   server.registerTool(

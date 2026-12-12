@@ -340,7 +340,8 @@ export async function buildPlan(opts: PlanOptions): Promise<EditPlan> {
     duration,
     stats: {
       duracion_original_s: r3(totalDur),
-      duracion_final_s: duration,
+      duracion_final_s: r3(duration / Math.min(2, Math.max(0.5, style.audio.speed ?? 1))),
+      velocidad: style.audio.speed ?? 1,
       recortado_s: r3(Math.max(0, totalDur - duration)),
       planos: segments.length,
       cortes_reales: segments.filter(s => s.jump).length,
@@ -378,7 +379,7 @@ export function planSummary(plan: EditPlan, maxLines = 40): string {
   const s = plan.stats;
   const lines = [
     `# Plan de edición ${plan.id} (${plan.mode === "voz" ? "vídeo hablado" : "montaje"})`,
-    `- Duración: ${s.duracion_original_s} s → **${s.duracion_final_s} s** (recortados ${s.recortado_s} s)`,
+    `- Duración: ${s.duracion_original_s} s → **${s.duracion_final_s} s** (recortados ${s.recortado_s} s${Number(s.velocidad) !== 1 ? `, a ${s.velocidad}x` : ""})`,
     `- Estilo: ${plan.style.name || "personalizado"} · ${s.planos} planos (${s.cortes_reales} cortes reales), uno cada ~${s.plano_medio_s} s`,
     `- Muletillas quitadas: ${s.muletillas_quitadas} · líneas de subtítulos: ${s.lineas_subtitulos}`,
     plan.music ? `- Música: ${plan.music.path.split(/[\\/]/).pop()} · ${plan.music.bpm} BPM · cortes al ritmo: ${s.cortes_al_ritmo}` : "- Música: ninguna",

@@ -32,7 +32,7 @@ assert(plan.duration < 21 && plan.duration > 12, `recorta pausas: ${plan.duratio
 assert(plan.captions.length > 5, "subtítulos generados");
 const r = await renderPlan(plan, { preview: true });
 const pi = await probe(r.output);
-assert(Math.abs(pi.duration - plan.duration) < 0.4 && pi.width === 540 && pi.height === 960, `vista previa ${pi.width}x${pi.height} ${pi.duration}s en ${r.seconds}s`);
+assert(Math.abs(pi.duration - plan.duration / (plan.style.audio.speed ?? 1)) < 0.4 && pi.width === 540 && pi.height === 960, `vista previa ${pi.width}x${pi.height} ${pi.duration}s en ${r.seconds}s`);
 for (const [i, f] of r.frames.entries()) writeFileSync(join(dir, `voz_frame${i}.jpg`), f.jpeg);
 
 const plan2 = await buildPlan({ paths: [join(dir, "broll.mp4"), join(dir, "reference.mp4")], style: getStyle("vlog_tranquilo"), musicPath: join(dir, "music.wav"), targetSeconds: 10, outputPath: join(dir, "montaje.mp4") });

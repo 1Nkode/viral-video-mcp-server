@@ -18,9 +18,12 @@ function srtTime(t: number): string {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(ms % 1000).padStart(3, "0")}`;
 }
 
+const speedOf = (plan: EditPlan) => Math.min(2, Math.max(0.5, plan.style.audio.speed ?? 1));
+
 export function buildSrt(plan: EditPlan): string {
+  const k = speedOf(plan);
   return plan.captions
-    .map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(c.end)}\n${c.words.map(w => (plan.style.captions.uppercase ? w.w.toUpperCase() : w.w)).join(" ")}\n`)
+    .map((c, i) => `${i + 1}\n${srtTime(c.start / k)} --> ${srtTime(c.end / k)}\n${c.words.map(w => (plan.style.captions.uppercase ? w.w.toUpperCase() : w.w)).join(" ")}\n`)
     .join("\n");
 }
 
@@ -82,8 +85,9 @@ export async function renderCaptionsOverlay(plan: EditPlan, outBase: string, for
   const outputs: string[] = [];
   try {
     writeFileSync(join(dir, "captions.ass"), buildAss(plan.captions, plan.style.captions, W, H));
+    const k = speedOf(plan);
     const src = ["-f", "lavfi", "-i", `color=c=black@0.0:s=${W}x${H}:r=${fps}:d=${plan.duration.toFixed(3)},format=rgba`];
-    const vf = "subtitles=captions.ass:alpha=1";
+    const vf = `subtitles=captions.ass:alpha=1${k !== 1 ? `,setpts=PTS/${k},fps=${fps}` : ""}`;
     if (formats.includes("mov")) {
       const out = `${outBase}.mov`;
       await ffmpeg([...src, "-vf", vf, "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-alpha_bits", "16", "-y", out], { cwd: dir });
@@ -154,6 +158,7 @@ export async function exportPlan(plan: EditPlan, formats: string[], outDir?: str
     const f = join(dir, `${base}.otio`);
     writeFileSync(f, buildOtio(plan), "utf8");
     files.push(f);
+    if (speedOf(plan) !== 1) notes.push(`OTIO va a velocidad normal: aplica ${speedOf(plan)}x en tu editor si quieres el mismo ritmo.`);
     notes.push("OTIO: DaVinci Resolve (Archivo → Importar → Timeline) y Premiere 25.6+ (Archivo → Importar). Lleva los cortes y la música; los zooms y subtítulos no viajan (usa el SRT o la capa transparente).");
   }
   if (want.has("captions_overlay") && plan.captions.length) {

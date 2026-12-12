@@ -50,4 +50,7 @@ echo   "args": ["%ENTRY_JSON%"]
 echo }
 ) > "%~dp0config-para-claude.txt"
 echo  ^(Lo tienes copiado tambien en config-para-claude.txt^)
+echo.
+choice /C SN /M " Ver e instalar complementos opcionales (Remotion, HyperFrames, video-use, Blender)"
+if not errorlevel 2 call "%~dp0instalar-extras.bat"
 pause

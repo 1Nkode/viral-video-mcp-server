@@ -471,7 +471,14 @@ Planos medios y primeros planos; la cara y la mirada venden. Cámara con movimie
 - Final Cut Pro: FCPXML.
 - Blender VSE: OTIO inicial desde 5.3.
 ## Editor local (este MCP)
-editor_export genera: SRT, línea de tiempo OTIO, subtítulos animados con fondo transparente (MOV ProRes 4444 y WebM) y un "kit para CapCut" con instrucciones. editor_blender_render renderiza las plantillas de Blender en segundo plano.`
+editor_export genera: SRT, línea de tiempo OTIO, subtítulos animados con fondo transparente (MOV ProRes 4444 y WebM) y un "kit para CapCut" con instrucciones. editor_blender_render renderiza las plantillas de Blender en segundo plano.
+## Método de carpetas (editor local 0.3)
+editor_setup_project crea "Vídeos para editar" con 1 Material grabado, 2 Referencias, 3 Mi estilo (unas 5 imágenes) y 4 Resultados. editor_style_from_images saca paleta, acento y color de esas imágenes; editor_edit_folder edita todo el material y lo deja en Resultados (con SRT y kit para CapCut si se pide). Acabado: voz a 1,1x sin cambiar el tono y volumen final a -14 LUFS en dos pasadas.
+## Skills que complementan (Claude Code)
+- Remotion (títulos y animaciones con código): npx skills add remotion-dev/skills. Gratis para particulares y empresas pequeñas.
+- HyperFrames de HeyGen (HTML a vídeo, motion graphics) y su skill Embedded Captions (subtítulos detrás de la persona): npx skills add heygen-com/hyperframes. Necesita Node 22+ y FFmpeg. También hay un conector oficial de HyperFrames de HeyGen para Claude.ai.
+- video-use de Browser Use (editar conversando): transcribe con ElevenLabs (clave de pago) y necesita Python.
+En la app de Claude, las skills se añaden en Personalizar → Skills y los conectores en Personalizar → Conectores. editor_check_complements dice qué tienes y cómo añadir lo que falta; instalar-extras.bat los ofrece uno a uno.`
 };
 
 export interface ChecklistItem {

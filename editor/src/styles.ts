@@ -36,7 +36,16 @@ export interface StyleProfile {
   target_duration_s?: number;
   zoom: { strength: number; frequency: number; mode: "punch" | "slow" | "none" };
   captions: CaptionStyle;
-  audio: { music_volume: number; duck: boolean; beat_sync: boolean; beats_per_cut: number };
+  audio: {
+    music_volume: number;
+    duck: boolean;
+    beat_sync: boolean;
+    beats_per_cut: number;
+    /** Velocidad final del vídeo y la voz sin cambiar el tono (1 = normal, 1.1–1.2 = más dinámico). */
+    speed?: number;
+    /** Volumen integrado final en LUFS (-14 es lo habitual en redes). null = no normalizar. */
+    loudness_lufs?: number | null;
+  };
   silence: { max_pause_s: number; remove_fillers: boolean };
   color: { contrast: number; saturation: number; brightness: number };
   notes: string[];
@@ -64,7 +73,7 @@ export const PRESETS: Record<string, StyleProfile> = {
     pace: { avg_shot_s: 1.2, min_shot_s: 0.5, max_shot_s: 2.5 },
     zoom: { strength: 0.14, frequency: 0.6, mode: "punch" },
     captions: { ...CAPTIONS_BASE, words_per_line: 2 },
-    audio: { music_volume: 0.18, duck: true, beat_sync: true, beats_per_cut: 2 },
+    audio: { music_volume: 0.18, duck: true, beat_sync: true, beats_per_cut: 2, speed: 1.1 },
     silence: { max_pause_s: 0.12, remove_fillers: true },
     color: { contrast: 1.08, saturation: 1.15, brightness: 0.01 },
     notes: ["Gancho en el primer segundo", "Sin pausas"]
@@ -108,7 +117,7 @@ export const PRESETS: Record<string, StyleProfile> = {
     pace: { avg_shot_s: 1.4, min_shot_s: 0.5, max_shot_s: 3 },
     zoom: { strength: 0.15, frequency: 0.65, mode: "punch" },
     captions: { ...CAPTIONS_BASE, highlight: "#00E5FF" },
-    audio: { music_volume: 0.2, duck: true, beat_sync: true, beats_per_cut: 2 },
+    audio: { music_volume: 0.2, duck: true, beat_sync: true, beats_per_cut: 2, speed: 1.1 },
     silence: { max_pause_s: 0.1, remove_fillers: true },
     color: { contrast: 1.08, saturation: 1.12, brightness: 0.01 },
     notes: ["Beneficio en los 3 primeros segundos", "Llamada a la acción al final"]
@@ -184,6 +193,7 @@ export function styleSummary(s: StyleProfile): string {
     `- Zoom: ${s.zoom.mode === "none" ? "sin zoom" : `${s.zoom.mode === "punch" ? "de golpe" : "suave"}, ${Math.round(s.zoom.strength * 100)} % en ~${Math.round(s.zoom.frequency * 100)} % de los cortes`}`,
     `- Subtítulos: ${c.enabled ? `${c.words_per_line} palabras, ${c.position}, ${c.font} ${c.font_size}px, ${c.color} con resaltado ${c.highlight}, animación ${c.animation}${c.uppercase ? ", MAYÚSCULAS" : ""}` : "no"}`,
     `- Pausas: máx. ${s.silence.max_pause_s} s${s.silence.remove_fillers ? ", quita muletillas" : ""}`,
-    `- Música: volumen ${Math.round(s.audio.music_volume * 100)} %${s.audio.duck ? ", baja cuando hablas" : ""}${s.audio.beat_sync ? `, cortes al ritmo cada ${s.audio.beats_per_cut} golpes` : ""}`
+    `- Música: volumen ${Math.round(s.audio.music_volume * 100)} %${s.audio.duck ? ", baja cuando hablas" : ""}${s.audio.beat_sync ? `, cortes al ritmo cada ${s.audio.beats_per_cut} golpes` : ""}`,
+    `- Acabado: velocidad ${s.audio.speed ?? 1}x · volumen final ${s.audio.loudness_lufs === null ? "sin normalizar" : `${s.audio.loudness_lufs ?? -14} LUFS`}`
   ].join("\n");
 }
