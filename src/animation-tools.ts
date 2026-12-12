@@ -21,6 +21,7 @@ import {
 import { buildBlenderScript, TEMPLATE_IDS, TEMPLATE_INFO, type TemplateId, type TemplateParams } from "./blender-templates.js";
 import { NICHES, PLATFORMS, PLAYBOOKS, type Niche, type Platform } from "./knowledge.js";
 import { buildLookPrompt, ENGINES, LOOK_IDS, LOOKS } from "./looks.js";
+import { DISNEY_2026, PRINCIPLE_IDS, PRINCIPLES, REPO_CATEGORIES, REPOS, reviewAnimation } from "./principles.js";
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
@@ -492,6 +493,78 @@ Looks: ${LOOK_IDS.map(id => `${id} (${LOOKS[id].nombre})`).join(", ")}. Use 'com
           "# Herramientas de animación (dic. 2026)",
           ...cats.flatMap(c => [`\n## ${c.replace(/_/g, " ")}`, ...data[c].map(t => `- **${t.nombre}** (${t.nivel}) — ${t.para}. ${t.precio}. Exporta: ${t.exporta}.`)]),
           "\n_Precios y planes cambian a menudo: compruébalos en la web de cada herramienta._"
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_animation_principles",
+    {
+      title: "Principios de animación de Disney",
+      description: "The 12 Disney animation principles (Thomas & Johnston, 'The Illusion of Life') explained in Spanish and applied to short-form video, with how-tos for Blender, code (GSAP/Remotion/three.js) and CapCut, the typical mistake and a check question. Pass 'review' with a description of an animation to get a score and which principles are missing with concrete fixes. Also lists Disney's 2026 news (hybrid 2D/CG pipeline, generative motion rig).",
+      inputSchema: z.strictObject({
+        principle: z.enum(["todos", ...PRINCIPLE_IDS]).default("todos"),
+        review: z.string().max(4000).optional().describe("Describe tu animación o plan (qué se mueve, cómo y cuánto dura) para revisarla con los 12 principios"),
+        medium: z.enum(["codigo", "blender", "capcut"]).default("codigo").describe("Dónde vas a aplicar las correcciones"),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ principle, review, medium, response_format }) => {
+      const ids = principle === "todos" ? [...PRINCIPLE_IDS] : [principle];
+      const data = {
+        principios: ids.map(id => ({ id, ...PRINCIPLES[id] })),
+        revision: review ? reviewAnimation(review, medium) : undefined,
+        disney_2026: principle === "todos" ? DISNEY_2026 : undefined
+      };
+      return reply(response_format, data, () =>
+        md([
+          "# Los 12 principios de animación aplicados a vídeo corto",
+          "_Basado en Frank Thomas y Ollie Johnston, «The Illusion of Life» (1981), explicado con palabras propias._",
+          ...(data.revision
+            ? [
+                `\n## Revisión de tu animación: ${data.revision.puntuacion}/100`,
+                data.revision.cumple.length ? `Ya aplicas: ${data.revision.cumple.join(", ")}.` : "",
+                ...data.revision.mejoras.map(m => `- **${m.principio}**: ${m.por_que} → ${m.como}`)
+              ]
+            : []),
+          ...data.principios.flatMap(p => [
+            `\n## ${p.nombre} (${p.original})`,
+            p.idea,
+            `- **En vídeo corto:** ${p.en_video_corto}`,
+            `- **Blender:** ${p.blender}`,
+            `- **Código:** ${p.codigo}`,
+            `- **CapCut:** ${p.capcut}`,
+            `- **Error típico:** ${p.error}`,
+            `- **Comprueba:** ${p.comprobar}`
+          ]),
+          ...(data.disney_2026 ? ["\n## Qué ha publicado Disney en 2026", ...data.disney_2026.map(x => `- ${x}`)] : [])
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_open_source_repos",
+    {
+      title: "Repositorios open source para animar y editar",
+      description: "Curated GitHub repositories (Dec 2026) for making videos and animation: code-based video engines (HyperFrames, Remotion, Manim, Motion Canvas, three.js, GSAP), agent skills (motion design, GSAP, Remotion, reverse-engineering a video), Blender add-ons (MCP, lip sync, character generators, fSpy), AI rigging and motion (UniRig, GenMM, FreeMoCap), audio/captions, and curated lists. Each entry has its license so the user knows if it can be used commercially.",
+      inputSchema: z.strictObject({
+        category: z.enum(["todas", ...REPO_CATEGORIES]).default("todas"),
+        level: z.enum(["todos", ...LEVELS]).default("todos"),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ category, level, response_format }) => {
+      const list = REPOS.filter(r => (category === "todas" || r.categoria === category) && (level === "todos" || r.nivel === level));
+      const cats = [...new Set(list.map(r => r.categoria))];
+      return reply(response_format, { repos: list }, () =>
+        md([
+          "# Repositorios de GitHub para animar, diseñar y editar (dic. 2026)",
+          ...cats.flatMap(c => [`\n## ${c.replace(/_/g, " ")}`, ...list.filter(r => r.categoria === c).map(r => `- **[${r.repo}](https://github.com/${r.repo})** (${r.nivel}) — ${r.para}. Licencia: ${r.licencia}.`)]),
+          "\n_Licencias: MIT/Apache/BSD permiten uso comercial; GPL/AGPL obligan a compartir el código si distribuyes el programa modificado (lo que crees con ellas es tuyo); las licencias propias tienen condiciones: léelas. Revisa siempre la licencia en el repositorio antes de usarlo._"
         ])
       );
     }

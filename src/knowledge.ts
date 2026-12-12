@@ -273,7 +273,8 @@ export const GUIDE_TOPICS = [
   "blender_personajes",
   "interoperabilidad",
   "curvas_animacion",
-  "recetas_virales"
+  "recetas_virales",
+  "principios_disney"
 ] as const;
 export type GuideTopic = (typeof GUIDE_TOPICS)[number];
 
@@ -505,7 +506,37 @@ En el editor local, editor_motion_overlay genera contadores, títulos y barras c
 7. **Anuncio de producto 3D (Claude + Blender):** primero blockout en gris (cámaras y movimiento), luego materiales y luz. Planos: macro de la etiqueta con gotas de condensación, producto que cae y gira, fila de variantes, explosión de color, cierre con logo y eslogan sobre fondo de marca. Plantilla producto_giratorio como base.
 8. **Claude + CapCut:** Claude genera las animaciones (contadores, gráficos, títulos) con fondo transparente y tú las arrastras a CapCut (editor_motion_overlay, editor_blender_render).
 9. **Avatar con IA:** Higgsfield Shorts Studio: plantilla + 5 fotos tuyas + guion → vídeo hablado; móntalo después con subtítulos y música.
-10. **Sonido:** cada movimiento importante lleva su efecto (whoosh, pop, impacto). Sin sonido la animación pierde la mitad.`
+10. **Sonido:** cada movimiento importante lleva su efecto (whoosh, pop, impacto). Sin sonido la animación pierde la mitad.`,
+
+  principios_disney: `# Los 12 principios de animación de Disney, aplicados a vídeo corto
+Fuente: Frank Thomas y Ollie Johnston, «The Illusion of Life» (1981). Aquí van explicados con palabras propias; detalle por principio, con cómo hacerlo en Blender, código y CapCut, en viral_animation_principles (y revisión de tu animación con review).
+
+| Principio | En una frase | En un vídeo de 9:16 |
+|---|---|---|
+| Aplastar y estirar | Deformar sin perder volumen da peso | Logos y stickers que rebotan al caer |
+| Anticipación | Un pequeño gesto contrario prepara la acción | 2–4 fotogramas de retroceso antes de un golpe |
+| Puesta en escena | Una idea clara por plano | Centro despejado, contraste alto, zona segura |
+| Directo / pose a pose | Improvisar o fijar poses clave | Personajes pose a pose; humo y fuego en directo |
+| Acción continuada y solapada | Las partes llegan a destiempo | Stagger de 2–4 fotogramas entre palabras |
+| Acelerar y frenar | Nada se mueve a velocidad constante | Ease out al entrar, ease in al salir |
+| Arcos | Trayectorias curvas | Entradas en parábola, cámara que orbita |
+| Acción secundaria | Detalles que acompañan | Parpadeo, brillo, subrayado de la palabra clave |
+| Timing | Fotogramas = peso y emoción | Entradas de 6–10 fotogramas, impactos de 2–4 |
+| Exageración | Más allá de lo real para que se lea | En móvil, +20–30 % en poses y zooms |
+| Dibujo sólido | Volumen, luz y sombra coherentes | Sombra de contacto en overlays y texto 3D |
+| Atractivo | Diseño que apetece mirar | Mascota o estilo reconocible sin ver tu nombre |
+
+## Lo que ha publicado Disney en 2026
+- Pipeline híbrido 2D + CG (corto Lilo & Scratch): 3D mezclado con trazo a mano y fondos de acuarela para que cada proyecto tenga su propio estilo. Aplícalo: Blender + Grease Pencil + texturas pintadas (looks papel_recortado, boceto_luminoso).
+- Disney Research presentó un plugin de Blender de «generative keyframing»: el animador pone pocas poses y la IA rellena el movimiento. Todavía es investigación; hoy lo más parecido y abierto es GenMM o las herramientas de generar movimiento para Blender (viral_open_source_repos).
+- En movimientos muy rápidos, los fotogramas «smear» (estirados o con copias) venden la velocidad mejor que el motion blur.
+
+## Flujo de trabajo tipo Disney para tus vídeos
+1. Guion y animatic: dibuja (aunque sea con palitos) las poses clave de cada frase.
+2. Bloqueo: solo poses clave en interpolación constante; revisa timing con la voz.
+3. Breakdowns e intermedios: arcos, anticipación y solapes.
+4. Pulido: curvas (Graph Editor), acción secundaria, sonido en cada impacto.
+5. Revisión en el móvil, sin sonido y a tamaño real: ¿se entiende en 1 s?`
 };
 
 export interface ChecklistItem {

@@ -12,6 +12,7 @@ const EXPECTED_TOOLS = [
   "viral_analyze_script",
   "viral_animation_coach",
   "viral_animation_plan",
+  "viral_animation_principles",
   "viral_animation_prompt",
   "viral_animation_tools",
   "viral_blender_script",
@@ -29,6 +30,7 @@ const EXPECTED_TOOLS = [
   "viral_list_my_videos",
   "viral_log_video",
   "viral_my_insights",
+  "viral_open_source_repos",
   "viral_prepublish_checklist",
   "viral_recommend_length",
   "viral_update_stats"
@@ -221,6 +223,14 @@ async function exercise(client: Client, label: string) {
   assert.ok(text(ll).includes("Voxel") && text(ll).includes("Pizarra"), `${label}: looks list`);
   const ge = await raw("viral_get_guide", { topic: "curvas_animacion" });
   assert.ok(text(ge).includes("back.out"), `${label}: easing guide`);
+  const pr = await raw("viral_animation_principles", { review: "el logo entra de golpe en línea recta y todo aparece a la vez", medium: "capcut" });
+  assert.ok(text(pr).includes("Revisión de tu animación") && text(pr).includes("Anticipación") && text(pr).includes("Lilo"), `${label}: principles`);
+  const one = await raw("viral_animation_principles", { principle: "arcos", response_format: "json" });
+  assert.ok(text(one).includes("Motion Paths"), `${label}: one principle`);
+  const rp = await raw("viral_open_source_repos", { category: "blender" });
+  assert.ok(text(rp).includes("rhubarb-lip-sync") && !text(rp).includes("hyperframes"), `${label}: repos`);
+  const gd = await raw("viral_get_guide", { topic: "principios_disney" });
+  assert.ok(text(gd).includes("Illusion of Life"), `${label}: disney guide`);
   const g = await raw("viral_get_guide", { topic: "interoperabilidad" });
   assert.ok(text(g).includes("ProRes 4444"), `${label}: interop guide`);
 

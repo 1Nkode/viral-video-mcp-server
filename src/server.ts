@@ -28,7 +28,7 @@ import {
 } from "./knowledge.js";
 
 export const SERVER_NAME = "viral-video-mcp-server";
-export const SERVER_VERSION = "1.4.0";
+export const SERVER_VERSION = "1.5.0";
 
 export interface ServerOptions {
   /** Almacén de vídeos; si falta, no se registran las herramientas de memoria. */
