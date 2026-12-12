@@ -251,6 +251,10 @@ async function exercise(client: Client, label: string) {
   assert.ok(text(lp1).includes("Blender Guru") && text(lp1).includes("Manual de Blender") && text(lp1).includes("Semana 4"), `${label}: learning blender`);
   const lp2 = await raw("viral_learning_path", { topic: "dibujo", free_only: true, response_format: "json" });
   assert.ok(text(lp2).includes("Drawabox") && !text(lp2).includes("Domestika"), `${label}: learning free drawing`);
+  const sp = await raw("viral_get_guide", { topic: "estilo_spider" });
+  assert.ok(text(sp).includes("A doses") && text(sp).includes("Stepped Interpolation"), `${label}: spider guide`);
+  const sl = await raw("viral_animation_prompt", { scene: "un repartidor salta entre azoteas", look: "comic_3d_multiverso" });
+  assert.ok(text(sl).includes("halftone") && !/Anima esta escena en estilo[^:]*spider/i.test(text(sl)), `${label}: spider look`);
   const gw = await raw("viral_get_guide", { topic: "diseno_web" });
   assert.ok(text(gw).includes("stitch.googleapis.com"), `${label}: web guide`);
   const g = await raw("viral_get_guide", { topic: "interoperabilidad" });

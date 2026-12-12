@@ -276,7 +276,8 @@ export const GUIDE_TOPICS = [
   "recetas_virales",
   "principios_disney",
   "dibujo_y_estilo",
-  "diseno_web"
+  "diseno_web",
+  "estilo_spider"
 ] as const;
 export type GuideTopic = (typeof GUIDE_TOPICS)[number];
 
@@ -605,7 +606,51 @@ Entintado con peso variable, negros sólidos para las sombras (spot blacks), cel
 - Rápida: vídeos comprimidos (WebM/MP4 H.264), imágenes WebP, nada de fuentes extra.
 
 ## Coherencia web ↔ vídeo
-Los mismos tokens: primario = palabra clave de los subtítulos; tipografía display = subtítulos; motion.enter = curvas de tus animaciones (curvas_animacion). Así web, miniaturas y vídeos parecen de la misma marca.`
+Los mismos tokens: primario = palabra clave de los subtítulos; tipografía display = subtítulos; motion.enter = curvas de tus animaciones (curvas_animacion). Así web, miniaturas y vídeos parecen de la misma marca.`,
+
+  estilo_spider: `# Dos estilos de animación de Spider-Man y cómo usarlos en tus vídeos
+Aprende las técnicas, no copies los personajes: usa personajes, logos y textos propios (los personajes, trajes y nombres tienen derechos). Looks listos: comic_3d_multiverso y accion_tv_limpia en viral_animation_prompt y viral_drawing_style.
+
+## A) The Spectacular Spider-Man (serie, 2008–2009)
+**Quién:** desarrollada por Greg Weisman y Victor Cook; diseño de personajes de Sean "Cheeks" Galloway.
+**La idea:** diseños muy simples a propósito para que la acción fuera rápida y fluida, con aplastar y estirar clásico y peleas inspiradas en el cine de acción de Hong Kong. Los fondos de la ciudad tenían solo los detalles esenciales.
+**Lo que puedes copiar (técnica):**
+1. Silueta primero: si no se reconoce en negro, el diseño falla.
+2. Cada línea cuesta: quita rayas, cuadros y mechones que "bailan" al animar.
+3. Formas redondeadas con algún ángulo; cabeza y manos claras.
+4. Acción con arcos grandes, anticipación corta, smears de 1 fotograma en los golpes.
+5. Color plano + una sombra dura; fondos simplificados.
+**En tu vídeo:** intros con un personaje propio que entra saltando, peleas de "producto contra problema", explicadores con acción.
+
+## B) Spider-Verse: la animación de las películas de Miles Morales (2018 y 2023)
+**Quién:** Sony Pictures Animation y Sony Pictures Imageworks. Querían que el 3D pareciera un cómic impreso en movimiento.
+**Las reglas del estilo:**
+1. **A doses:** casi todo a 12 poses por segundo (cada pose dura 2 fotogramas), con momentos a unos o a treses. Cambiar el ritmo también cuenta la historia (más fluido cuando el personaje gana confianza).
+2. **Sin desenfoque de movimiento:** la velocidad se vende con smears, copias de la imagen (eco) y líneas de velocidad, durante 1–2 fotogramas como mucho; más distrae.
+3. **Sin desenfoque de profundidad:** el fondo se separa desplazando los colores, como una impresión mal registrada.
+4. **Sombras de cómic:** puntos de trama (halftone), rayado (hatching) y bandas duras en lugar de degradados.
+5. **Líneas de tinta sobre el 3D:** unas para la forma y otras para la actuación (expresión). El estudio llegó a entrenar un modelo con dibujos de los artistas para ayudar a colocarlas.
+6. **Lenguaje de cómic:** onomatopeyas, cajas de texto, pantalla partida en viñetas, efectos 2D dibujados a mano en explosiones y golpes.
+7. **Un estilo por mundo (2023):** acuarela para un mundo, collage punk, futurista, mezcla de estilos indios… Cada personaje puede "venir" de otro artista.
+
+## Cómo hacerlo tú
+**Blender (gratis):**
+- Shader: Shader to RGB → Color Ramp en Constante (2–3 bandas). Mezcla un patrón de puntos (Texture Coordinate: Window → Voronoi/Wave o un mapa de puntos) solo en la sombra.
+- Contorno: modificador Line Art o Solidify invertido; líneas de expresión a mano con Grease Pencil pegadas al modelo.
+- A doses: en el Graph Editor añade el modificador Stepped Interpolation (paso 2) a las curvas, o un keyframe cada 2 fotogramas en interpolación Constante. Deja la cámara también escalonada.
+- Sin motion blur (Render → Motion Blur apagado) y sin profundidad de campo.
+- Compositor: separa R, G y B y desplaza 2–6 px un canal en el fondo (desregistro); añade una textura de papel suave.
+- Smears: un fotograma con el modelo estirado (Simple Deform) o 2–3 copias semitransparentes en el golpe.
+- Hay shaders gratis "inspirados en Spider-Verse" para Blender en BlenderNation y 80.lv; revisa su licencia.
+**CapCut / editor local:**
+- Exporta o graba a 24 fps y aplica "frame hold" o recorta a 12 fps para el efecto a doses (o sube un clip con "Stop motion").
+- Desfase RGB (efecto "glitch RGB" muy suave) en el fondo; trama de puntos como overlay en Multiplicar.
+- Onomatopeyas con entrada de 2–3 fotogramas y sacudida de cámara.
+**Código (HyperFrames/Remotion/three.js):** cuantiza el tiempo (t = Math.floor(frame/2)*2), postproceso de halftone y desplazamiento de canales, texto de cómic con contorno grueso.
+
+## Cuándo usar cada uno en redes
+- **Acción TV limpia:** contenido rápido y claro, personajes de marca, series de episodios cortos.
+- **Cómic 3D multiverso:** momentos "wow" de 3–8 s, intros, anuncios de producto con energía, gaming y deporte. Úsalo en golpes concretos; un vídeo entero con todos los efectos cansa.`
 };
 
 export interface ChecklistItem {

@@ -14,7 +14,9 @@ export const DRAW_STYLE_IDS = [
   "vector_plano",
   "cel_shading_3d",
   "acuarela_pintado",
-  "boceto_a_mano"
+  "boceto_a_mano",
+  "comic_3d_multiverso",
+  "accion_tv_limpia"
 ] as const;
 export type DrawStyleId = (typeof DRAW_STYLE_IDS)[number];
 
@@ -30,7 +32,7 @@ export interface DrawStyle {
   prompt_en: string;
 }
 
-export const DRAW_STYLES: Record<DrawStyleId, DrawStyle> = {
+export const DRAW_STYLES = {
   minimalista: {
     nombre: "Minimalista",
     formas: "Pocas formas geométricas grandes; quita todo lo que no cuente la idea",
@@ -141,7 +143,32 @@ export const DRAW_STYLES: Record<DrawStyleId, DrawStyle> = {
     como_hacerlo: "Redibuja cada 2–3 fotogramas para que la línea 'hierva'; look pizarra o boceto_luminoso.",
     prompt_en: "hand-drawn pencil sketch, construction lines visible, loose hatching, line boil, paper texture"
   }
-};
+} as Record<DrawStyleId, DrawStyle>;
+
+Object.assign(DRAW_STYLES, {
+  comic_3d_multiverso: {
+    nombre: "Cómic 3D multiverso (inspirado en Spider-Verse)",
+    formas: "Formas 3D con siluetas exageradas y poses muy gráficas",
+    linea: "Líneas de tinta dibujadas sobre el 3D: de forma (fijas al modelo) y de expresión (cambian con la actuación)",
+    color: "Saturado, colores de imprenta; cada mundo con su paleta",
+    sombreado: "Trama de puntos, rayado y bandas duras; desregistro de color en vez de desenfoque",
+    detalle: "Alto pero gráfico: texturas de impresión, no realistas",
+    cuando: "Acción, deporte, gaming, anuncios con energía, cualquier vídeo que quiera parecer 'de cine'",
+    como_hacerlo: "Blender: Shader to RGB + Color Ramp constante, puntos con un patrón en coordenadas de ventana, Line Art + Grease Pencil a mano, interpolación escalonada (a doses) y compositor con canales desplazados. Usa la guía estilo_spider.",
+    prompt_en: "3D comic book animation style, animated on twos, halftone dots, cross-hatching, ink lines over 3D, chromatic misregistration, no motion blur, smear frames"
+  },
+  accion_tv_limpia: {
+    nombre: "Acción TV limpia (inspirado en The Spectacular Spider-Man)",
+    formas: "Muy simplificadas y redondeadas con ángulos puntuales; silueta por encima de todo",
+    linea: "Contorno limpio de grosor medio, pocas líneas internas",
+    color: "Planos con una sombra dura",
+    sombreado: "Cel shading de 1 tono",
+    detalle: "Bajo a propósito: cada línea es algo que el animador tiene que mover",
+    cuando: "Series de acción, peleas, persecuciones; personajes que deben moverse muy rápido y con fluidez",
+    como_hacerlo: "Diseña pensando en la animación: si una línea no aporta, fuera. Prueba la silueta en negro, anima con aplastar y estirar y arcos amplios. En Blender: Grease Pencil o 3D toon con Line Art.",
+    prompt_en: "simplified clean 2D action cartoon design, readable silhouette, flat colors, one hard cel shadow, fluid squash and stretch"
+  }
+} satisfies Partial<Record<DrawStyleId, DrawStyle>>);
 
 export const SHAPE_LANGUAGE = {
   circulo: { transmite: "amable, seguro, suave", ejemplos: "mascotas, ayudantes, marcas cercanas" },

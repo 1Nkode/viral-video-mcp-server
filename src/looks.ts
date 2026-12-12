@@ -19,7 +19,9 @@ export const LOOK_IDS = [
   "plastilina",
   "neon_synthwave",
   "voxel",
-  "cine_3d"
+  "cine_3d",
+  "comic_3d_multiverso",
+  "accion_tv_limpia"
 ] as const;
 export type LookId = (typeof LOOK_IDS)[number];
 
@@ -37,6 +39,39 @@ export interface Look {
 }
 
 export const LOOKS: Record<LookId, Look> = {
+  comic_3d_multiverso: {
+    nombre: "Cómic 3D multiverso (inspirado en Spider-Verse)",
+    sensacion: "Una viñeta de cómic que cobra vida: crujiente, rápida, rompe las reglas del 3D",
+    receta: [
+      "Anima sobre todo 'a doses' (12 poses por segundo a 24 fps) y pasa 'a unos' solo en los momentos rápidos o cuando el personaje gana confianza",
+      "Sin desenfoque de movimiento: en los movimientos rápidos usa 1–2 fotogramas de smear, copias de la pose (eco) o líneas de velocidad, nunca más",
+      "Sin profundidad de campo: lo que está desenfocado se separa en colores desplazados (desregistro de impresión: cian y magenta movidos 2–6 px)",
+      "Sombras con trama de puntos (halftone) y rayado (hatching) en vez de degradados; luces con puntos de color",
+      "Líneas de tinta encima del 3D: unas para la forma (nariz, barbilla) y otras para la actuación (arrugas de expresión)",
+      "Onomatopeyas, recuadros de texto de cómic y cortes como cambio de viñeta; impactos con 2–4 fotogramas de destellos 2D dibujados",
+      "Cada mundo o personaje puede tener su propio estilo (acuarela, collage punk, futurista…), igual que en la segunda película"
+    ],
+    paleta: ["#E3242B", "#1E3A8A", "#FFD23F", "#FF3EA5", "#00E5FF", "#0B0B0F", "#F5F1E8"],
+    movimiento: "A doses con golpes a unos; poses muy marcadas; anticipación corta y salidas explosivas",
+    motor_recomendado: "blender",
+    prompt_ia: "3D animation styled like a printed comic book, animated on twos, no motion blur, smear frames, halftone dots and cross-hatching shading, hand-drawn ink lines over 3D, chromatic offset misregistration instead of depth of field, onomatopoeia text, punchy saturated colors, original character"
+  },
+  accion_tv_limpia: {
+    nombre: "Acción TV limpia (inspirado en The Spectacular Spider-Man)",
+    sensacion: "Serie de acción 2D fluida, clara y con mucho ritmo",
+    receta: [
+      "Diseños muy simplificados: pocas líneas, siluetas legibles en negro, formas redondeadas con algunos ángulos",
+      "Pocos detalles que 'bailen' al animar: nada de cuadros, rayas finas ni pelo con muchos mechones",
+      "Aplastar y estirar clásico y arcos amplios en saltos, giros y golpes; coreografía de acción tipo artes marciales",
+      "Fondos con solo los detalles esenciales de la ciudad, pintados, con color plano y sombras duras",
+      "Colores planos con una sola sombra (cel shading) y contornos de grosor medio",
+      "Planos dinámicos: cámara que sigue la acción, contrapicados y cortes en el golpe"
+    ],
+    paleta: ["#D7263D", "#1B4F9C", "#F4D35E", "#2E2E3A", "#EDEDED", "#7FB7BE"],
+    movimiento: "Muy fluido (a unos en la acción), con smears y anticipaciones claras",
+    motor_recomendado: "blender",
+    prompt_ia: "2D TV action cartoon, very simplified clean character design, readable silhouettes, flat colors with one hard cel shadow, fluid squash and stretch, martial-arts style action choreography, city backgrounds with only essential details, original character"
+  },
   pixel_art: {
     nombre: "Pixel art",
     sensacion: "Nostalgia de videojuego retro; muy reconocible en el feed",
@@ -265,7 +300,7 @@ export function buildLookPrompt(a: { scene: string; look: LookId; engine?: Engin
   const engine = a.engine ?? look.motor_recomendado;
   const dur = a.duration_s ?? 15;
   const lines = [
-    `Anima esta escena en estilo ${look.nombre.toLowerCase()}: ${a.scene}`,
+    `Anima esta escena en estilo ${look.nombre.replace(/\s*\(inspirado en [^)]*\)/i, "").toLowerCase()}: ${a.scene}`,
     "",
     `Formato: vertical 9:16 (1080×1920), ${dur} s, 30 fps.`,
     `Salida: ${ENGINE_TEXT[engine]}`,
