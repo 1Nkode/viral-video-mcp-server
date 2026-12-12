@@ -4,6 +4,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { CONNECTORS, connectorLine, GOAL_LABELS, GOALS, recommendConnectors } from "./connectors.js";
+import { FILMS, UNIVERSAL_LESSONS } from "./films.js";
 import { findResources, LEARN_PATHS, LEARN_TOPIC_LABELS, LEARN_TOPICS } from "./courses.js";
 import { buildDesignMd, characterSheet, DRAW_STYLE_IDS, DRAW_STYLES, PERSONALITIES, SHAPE_LANGUAGE } from "./drawing.js";
 
@@ -181,6 +182,41 @@ Call it WITHOUT answers the first time a user starts using this MCP, or asks wha
           "\n## Dónde aprender",
           ...list.map(r => `- **[${r.nombre}](${r.url})** — ${r.quien}${r.oficial ? " · oficial" : ""}. ${r.por_que}. _${tag[r.precio]}: ${r.precio_detalle}. ${r.formato}. ${r.idioma}._`),
           "\n_Consejo: termina proyectos pequeños en vez de ver tutoriales sin parar; un clip acabado enseña más que diez a medias. Precios revisados en dic. 2026: compruébalos antes de pagar._"
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_film_techniques",
+    {
+      title: "Técnicas de películas de animación premiadas",
+      description: `Animation techniques learned from award-winning films and series (Oscar, BAFTA, Annie, Emmy), explained in Spanish and turned into concrete steps for Blender, CapCut and code, plus how to use them in short videos and the matching look for viral_animation_prompt. Techniques only: never copy characters, designs or names. Films: ${FILMS.map(f => f.id).join(", ")}.`,
+      inputSchema: z.strictObject({
+        film: z.enum(["todas", ...FILMS.map(f => f.id)] as [string, ...string[]]).default("todas"),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ film, response_format }) => {
+      const list = film === "todas" ? FILMS : FILMS.filter(f => f.id === film);
+      const data = { lecciones_comunes: UNIVERSAL_LESSONS, peliculas: list };
+      return reply(response_format, data, () =>
+        md([
+          "# Técnicas de animación premiadas, aplicadas a vídeo corto",
+          "_Aprende la técnica; usa siempre personajes, diseños y nombres propios._",
+          film === "todas" ? "\n## Lo que tienen en común" : "",
+          ...(film === "todas" ? UNIVERSAL_LESSONS.map(l => `- ${l}`) : []),
+          ...list.flatMap(f => [
+            `\n## ${f.titulo} (${f.anio}) — ${f.premio}`,
+            `_${f.estudio}._ ${f.tecnica}`,
+            ...f.claves.map(c => `- ${c}`),
+            `- **Blender:** ${f.aplicar.blender}`,
+            `- **CapCut:** ${f.aplicar.capcut}`,
+            `- **Código:** ${f.aplicar.codigo}`,
+            `- **En tus vídeos:** ${f.en_video_corto}`,
+            f.look ? `- **Look para viral_animation_prompt:** \`${f.look}\`` : ""
+          ])
         ])
       );
     }

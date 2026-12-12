@@ -21,7 +21,10 @@ export const LOOK_IDS = [
   "voxel",
   "cine_3d",
   "comic_3d_multiverso",
-  "accion_tv_limpia"
+  "accion_tv_limpia",
+  "acuarela_pintada",
+  "luz_volumetrica_2d",
+  "cuaderno_garabatos"
 ] as const;
 export type LookId = (typeof LOOK_IDS)[number];
 
@@ -39,6 +42,51 @@ export interface Look {
 }
 
 export const LOOKS: Record<LookId, Look> = {
+  acuarela_pintada: {
+    nombre: "3D pintado a mano",
+    sensacion: "Cuento ilustrado que se mueve; cálido y artesanal",
+    receta: [
+      "Pinceladas visibles en entorno y personajes (texturas pintadas o filtro de pinceladas tipo Kuwahara)",
+      "Fondos pintados con mucho detalle; personajes con menos detalle y siluetas claras",
+      "Ritmo suave en la calma y escalonado (a doses o treses) en la acción",
+      "Luz cálida con contraluz y bruma; paleta planificada por escenas (color script)",
+      "Efectos (humo, chispas, polvo) dibujados en 2D encima"
+    ],
+    paleta: ["#2F4858", "#86BBD8", "#F6AE2D", "#F26419", "#E8DCC4", "#5B8E7D"],
+    movimiento: "Suave con golpes escalonados; cámara que se mueve despacio por el cuadro",
+    motor_recomendado: "blender",
+    prompt_ia: "3D animation with a hand-painted look, visible brush strokes on characters and environment, painterly storybook style, warm backlight and haze, 2D hand-drawn effects, original character"
+  },
+  luz_volumetrica_2d: {
+    nombre: "2D con luz volumétrica",
+    sensacion: "Dibujo clásico con profundidad de cine",
+    receta: [
+      "Personaje dibujado a mano con línea limpia y color plano",
+      "Capa de sombra en Multiplicar que sigue la forma y capa de luz cálida en Pantalla/Añadir",
+      "Luz de borde (rim light) en el lado de la fuente de luz y luz de rebote suave en el lado contrario",
+      "Textura sutil (papel o grano) encima del color",
+      "Fondos pintados con atmósfera y la misma dirección de luz"
+    ],
+    paleta: ["#1E2A3A", "#3E5C76", "#F4A259", "#F8E9A1", "#BC4B51", "#F2F2F2"],
+    movimiento: "Animación 2D completa y fluida, con luces que acompañan al movimiento",
+    motor_recomendado: "blender",
+    prompt_ia: "traditional 2D hand-drawn animation with volumetric lighting, soft shadows and rim light following the drawing, subtle paper texture, painted atmospheric backgrounds, original character"
+  },
+  cuaderno_garabatos: {
+    nombre: "Cuaderno de garabatos",
+    sensacion: "Hecho por una persona real; divertido, joven e imperfecto",
+    receta: [
+      "Líneas temblorosas que se redibujan cada 2 fotogramas (line boil)",
+      "Sombras con rayado a mano en vez de degradados",
+      "Garabatos, flechas, estrellas y pegatinas 2D encima del vídeo o del 3D para marcar emociones",
+      "Animación a doses y formas algo 'grumosas', nada perfecto",
+      "Textura de papel de libreta (cuadrícula o rayas)"
+    ],
+    paleta: ["#FFFDF5", "#2B2B2B", "#FF5D73", "#3DDC97", "#4D9DE0", "#FFE066"],
+    movimiento: "A doses, con rebotes exagerados y garabatos que aparecen de golpe",
+    motor_recomendado: "hyperframes",
+    prompt_ia: "notebook doodle animation style, shaky hand-drawn lines, cross-hatching shading, sketchbook paper texture, 2D doodles and stickers over the scene, animated on twos, playful and imperfect, original character"
+  },
   comic_3d_multiverso: {
     nombre: "Cómic 3D multiverso (inspirado en Spider-Verse)",
     sensacion: "Una viñeta de cómic que cobra vida: crujiente, rápida, rompe las reglas del 3D",

@@ -27,6 +27,7 @@ const EXPECTED_TOOLS = [
   "viral_design_brief",
   "viral_design_md",
   "viral_drawing_style",
+  "viral_film_techniques",
   "viral_generate_hooks",
   "viral_get_guide",
   "viral_get_niche_playbook",
@@ -255,6 +256,12 @@ async function exercise(client: Client, label: string) {
   assert.ok(text(sp).includes("A doses") && text(sp).includes("Stepped Interpolation"), `${label}: spider guide`);
   const sl = await raw("viral_animation_prompt", { scene: "un repartidor salta entre azoteas", look: "comic_3d_multiverso" });
   assert.ok(text(sl).includes("halftone") && !/Anima esta escena en estilo[^:]*spider/i.test(text(sl)), `${label}: spider look`);
+  const ft = await raw("viral_film_techniques", {});
+  assert.ok(text(ft).includes("KPop Demon Hunters") && text(ft).includes("EEVEE") && text(ft).includes("color script"), `${label}: film techniques`);
+  const ft1 = await raw("viral_film_techniques", { film: "klaus", response_format: "json" });
+  assert.ok(text(ft1).includes("luz_volumetrica_2d") && !text(ft1).includes("Arcane"), `${label}: one film`);
+  const lk = await raw("viral_animation_prompt", { scene: "una tetera que cobra vida", look: "cuaderno_garabatos" });
+  assert.ok(text(lk).includes("doodle"), `${label}: doodle look`);
   const gw = await raw("viral_get_guide", { topic: "diseno_web" });
   assert.ok(text(gw).includes("stitch.googleapis.com"), `${label}: web guide`);
   const g = await raw("viral_get_guide", { topic: "interoperabilidad" });
