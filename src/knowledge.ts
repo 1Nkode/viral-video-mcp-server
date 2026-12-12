@@ -274,7 +274,9 @@ export const GUIDE_TOPICS = [
   "interoperabilidad",
   "curvas_animacion",
   "recetas_virales",
-  "principios_disney"
+  "principios_disney",
+  "dibujo_y_estilo",
+  "diseno_web"
 ] as const;
 export type GuideTopic = (typeof GUIDE_TOPICS)[number];
 
@@ -536,7 +538,74 @@ Fuente: Frank Thomas y Ollie Johnston, «The Illusion of Life» (1981). Aquí va
 2. Bloqueo: solo poses clave en interpolación constante; revisa timing con la voz.
 3. Breakdowns e intermedios: arcos, anticipación y solapes.
 4. Pulido: curvas (Graph Editor), acción secundaria, sonido en cada impacto.
-5. Revisión en el móvil, sin sonido y a tamaño real: ¿se entiende en 1 s?`
+5. Revisión en el móvil, sin sonido y a tamaño real: ¿se entiende en 1 s?`,
+
+  dibujo_y_estilo: `# Dibujar y estilizar: de la forma al estilo
+Detalle por estilo y fichas de personaje en viral_drawing_style.
+
+## 1. Lenguaje de formas
+- **Círculo:** amable, seguro, simpático (mascotas).
+- **Cuadrado:** estable, fuerte, fiable (héroes sólidos, marcas serias).
+- **Triángulo:** energía, peligro, velocidad (villanos, deporte).
+Mezcla: forma dominante + una secundaria que la matice (cuerpo cuadrado y cara redonda = fuerte pero buena persona).
+
+## 2. Línea de acción y silueta
+- La primera línea de cada pose es una curva que atraviesa el cuerpo: C o S = vida; recta = rigidez.
+- Silueta: rellena el dibujo de negro. Si no se reconoce la pose ni la personalidad, rediseña antes de detallar.
+- Grande–mediano–pequeño: una forma grande, varias medianas, pocos detalles pequeños.
+
+## 3. Peso de línea (line weight)
+- Más grueso: contorno exterior, lado de sombra, lo que está cerca y donde se solapan formas.
+- Más fino: detalles interiores, lo lejano, zonas iluminadas.
+- Línea uniforme = línea clara (elegante, europeo). Línea variable = cómic, más volumen y energía.
+
+## 4. Del minimalista al detallista
+| | Minimalista | Intermedio | Detallista |
+|---|---|---|---|
+| Formas | pocas y grandes | grandes + medianas | jerarquía completa |
+| Colores | 2–3 planos | 4–6 con sombra plana | paleta amplia por valores |
+| Línea | ninguna o fina uniforme | contorno exterior | variable + texturas |
+| Mejor para | explicadores, datos | personajes de marca | miniaturas, fantasía |
+Regla 70/20/10 para el detallista: 70 % zonas tranquilas, 20 % detalle medio, 10 % detalle máximo en el punto de interés.
+
+## 5. Cómic
+Entintado con peso variable, negros sólidos para las sombras (spot blacks), cel shading de 2–3 tonos con bordes duros, tramas de semitono y colores saturados. En vídeo: viñetas que entran con golpe, onomatopeyas, líneas de velocidad.
+
+## 6. Esqueleto (rigging) sin complicarte
+- **2D:** cada parte en su capa con el pivote en la articulación; huesos en Grease Pencil (Blender), Rive o After Effects (Duik).
+- **3D gratis:** AccuRIG (escritorio, muy preciso), Mixamo (web, humanoides, con animaciones), Cinevva (navegador, también cuadrúpedos), Rigify (dentro de Blender, máximo control), UniRig (IA, cualquier criatura, necesita GPU).
+- **De pago:** Auto-Rig Pro (Blender), Cascadeur Indie para exportar con física asistida.
+- Comprueba siempre: codos y rodillas a 90° sin hundirse.
+
+## 7. Encontrar tu estilo
+1. Reúne 5 referencias que te gusten y apunta qué se repite (formas, grosor, paleta).
+2. Elige 1 forma dominante, 1 tipo de línea y 3–5 colores. Escríbelo en tu DESIGN.md (viral_design_md).
+3. Haz 10 dibujos rápidos del mismo personaje; quédate con lo que se repite.
+4. Mantén el estilo al menos 2 semanas en todas tus piezas antes de cambiarlo.`,
+
+  diseno_web: `# Diseño web con el mismo estilo que tus vídeos
+## El flujo
+1. **Marca:** viral_design_md crea tu DESIGN.md (colores, tipografía, esquinas, movimiento, voz). Es el formato abierto de Google Labs (alfa, abril de 2026): tokens en YAML + explicación en Markdown.
+2. **Referencias:** el conector Mobbin o la colección awesome-design-md (DESIGN.md de webs conocidas) para inspirarte.
+3. **Pantallas:** Google Stitch (gratis, cupo mensual) genera pantallas desde texto y aplica tu DESIGN.md; o Figma, o Claude Design.
+4. **Código:** Claude Code convierte el diseño en HTML/Tailwind o React; npx @google/design.md export --format css-tailwind DESIGN.md te da el tema.
+5. **Publicar:** Framer o Webflow (conectores) o cualquier hosting estático.
+6. **Comprobar:** npx @google/design.md lint DESIGN.md revisa estructura y contraste.
+
+## Stitch con Claude
+- Endpoint MCP: https://stitch.googleapis.com/mcp con tu API key en la cabecera X-Goog-Api-Key (créala en los ajustes de Stitch). Se configura en Claude Code o Claude Desktop; no pegues la clave en el chat.
+- Herramientas: crear proyecto, generar pantalla desde texto, editar, variantes, subir DESIGN.md y aplicar un sistema de diseño.
+- Skills: google-labs-code/stitch-skills (design-md, taste-design para evitar el look genérico, exportar a React).
+
+## Una landing que convierte (para tu canal o producto)
+- Arriba: titular de máximo 8 palabras con la promesa + vídeo vertical en bucle + un botón.
+- Prueba social: números concretos (seguidores, vistas, clientes).
+- 3 beneficios con icono, cada uno con un clip corto.
+- Repite el botón al final. Un solo color de acento para los botones.
+- Rápida: vídeos comprimidos (WebM/MP4 H.264), imágenes WebP, nada de fuentes extra.
+
+## Coherencia web ↔ vídeo
+Los mismos tokens: primario = palabra clave de los subtítulos; tipografía display = subtítulos; motion.enter = curvas de tus animaciones (curvas_animacion). Así web, miniaturas y vídeos parecen de la misma marca.`
 };
 
 export interface ChecklistItem {

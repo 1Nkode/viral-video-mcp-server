@@ -427,7 +427,9 @@ export const TOOLS: Record<string, Tool[]> = {
     { nombre: "Rigify (Blender)", para: "Rig humano completo con IK/FK incluido en Blender", precio: "Gratis", exporta: "Blender", nivel: "intermedio" },
     { nombre: "Mixamo", para: "Auto-rig y ~2.500 animaciones (en mantenimiento, sin novedades)", precio: "Gratis con Adobe ID", exporta: "FBX", nivel: "principiante" },
     { nombre: "Reallusion AccuRIG", para: "Auto-rig con muchas animaciones", precio: "Gratis", exporta: "FBX", nivel: "principiante" },
-    { nombre: "Auto-Rig Pro", para: "Rig y retarget avanzado en Blender", precio: "Pago", exporta: "Blender, FBX", nivel: "avanzado" }
+    { nombre: "Auto-Rig Pro", para: "Rig y retarget avanzado en Blender", precio: "Pago", exporta: "Blender, FBX", nivel: "avanzado" },
+    { nombre: "Cinevva Auto Rigger", para: "Auto-rig en el navegador para bípedos y cuadrúpedos", precio: "Gratis", exporta: "GLB", nivel: "principiante" },
+    { nombre: "UniRig (VAST/Tripo)", para: "Esqueleto automático por IA para cualquier criatura; necesita GPU de 8 GB+", precio: "Gratis (MIT)", exporta: "GLB, FBX", nivel: "avanzado" }
   ],
   animaciones: [
     { nombre: "Quaternius Universal Animation Library", para: "Animaciones CC0 reutilizables", precio: "Gratis (CC0)", exporta: "FBX/GLB", nivel: "principiante" },

@@ -18,12 +18,15 @@ const EXPECTED_TOOLS = [
   "viral_blender_script",
   "viral_build_edit_plan",
   "viral_compare_experiment",
+  "viral_connect_setup",
   "viral_council_calibration",
   "viral_council_convene",
   "viral_council_verdict",
   "viral_delete_all_my_data",
   "viral_delete_my_video",
   "viral_design_brief",
+  "viral_design_md",
+  "viral_drawing_style",
   "viral_generate_hooks",
   "viral_get_guide",
   "viral_get_niche_playbook",
@@ -231,13 +234,27 @@ async function exercise(client: Client, label: string) {
   assert.ok(text(rp).includes("rhubarb-lip-sync") && !text(rp).includes("hyperframes"), `${label}: repos`);
   const gd = await raw("viral_get_guide", { topic: "principios_disney" });
   assert.ok(text(gd).includes("Illusion of Life"), `${label}: disney guide`);
+  const w0 = await raw("viral_connect_setup", {});
+  assert.ok(text(w0).includes("Bienvenida") && text(w0).includes("solo_gratis"), `${label}: welcome questions`);
+  const w1 = await raw("viral_connect_setup", { goals: ["diseno_web", "animacion_3d"], budget: "solo_gratis", device: "windows", app: "claude_desktop" });
+  assert.ok(text(w1).includes("Blender") && text(w1).includes("Stitch") && !text(w1).includes("Higgsfield"), `${label}: welcome recommendations`);
+  const w2 = await raw("viral_connect_setup", { goals: ["video_con_ia"], budget: "lo_mejor", device: "solo_movil", app: "claude_web_o_movil", response_format: "json" });
+  assert.ok(text(w2).includes("higgsfield") && text(w2).includes("comfyui") && text(w2).includes("para_mas_adelante"), `${label}: welcome mobile`);
+  const ds = await raw("viral_drawing_style", { style: "comic_americano", character: "un mapache cocinero", personality: "gracioso" });
+  assert.ok(text(ds).includes("Línea de acción") === false && text(ds).includes("línea de acción") && text(ds).includes("halftone"), `${label}: drawing style`);
+  const dm = await raw("viral_design_md", { name: "Nk Studio", primary: "#FF3366", accent: "#FFE600", background: "#FFFFFF", text: "#FFFFFF", personality: "atrevido" });
+  assert.ok(text(dm).includes("version: alpha") && text(dm).includes("## Do's and Don'ts") && text(dm).includes("contraste 1.0:1"), `${label}: design md`);
+  const badDm = await client.callTool({ name: "viral_design_md", arguments: { name: "x", primary: "rojo" } });
+  assert.ok(badDm.isError, `${label}: design md bad color`);
+  const gw = await raw("viral_get_guide", { topic: "diseno_web" });
+  assert.ok(text(gw).includes("stitch.googleapis.com"), `${label}: web guide`);
   const g = await raw("viral_get_guide", { topic: "interoperabilidad" });
   assert.ok(text(g).includes("ProRes 4444"), `${label}: interop guide`);
 
   const { resources } = await client.listResources();
   assert.ok(resources.length >= 16, `${label}: resources listed`);
   const { prompts } = await client.listPrompts();
-  assert.deepEqual(prompts.map(p => p.name).sort(), ["consejo_de_audiencia", "crear_video_viral", "revisar_mi_video"], `${label}: prompts`);
+  assert.deepEqual(prompts.map(p => p.name).sort(), ["configurar_mi_estudio", "consejo_de_audiencia", "crear_video_viral", "revisar_mi_video"], `${label}: prompts`);
 }
 
 // stdio

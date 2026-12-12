@@ -1,6 +1,6 @@
 {
   "name": "viral-video-mcp-server",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "MCP server con reglas de v\u00eddeo viral 2026: fichas por nicho, hooks, an\u00e1lisis de guion y planes de edici\u00f3n (en espa\u00f1ol).",
   "main": "dist/index.js",
   "scripts": {

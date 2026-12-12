@@ -114,4 +114,8 @@ Herramientas para vídeos animados, con conocimiento actualizado a diciembre de 
 - `viral_animation_prompt`: el prompt listo para animar cualquier escena en 16 looks (pixel art, pizarra, boceto luminoso, PS2 low poly, cómic, vector plano, línea minimalista, CGI, bloques, 3D explicativo, collage estilo Vox, papel recortado, plastilina, neón, voxel y cine 3D), para HTML con three.js, HyperFrames, Remotion, Blender o vídeo con IA.
 - `viral_animation_principles`: los 12 principios de animación de Disney aplicados a vídeo corto (Blender, código y CapCut), con revisión de tu animación y las novedades de Disney en 2026.
 - `viral_open_source_repos`: repositorios de GitHub para animar, diseñar y editar (motores de vídeo por código, skills, add-ons de Blender, rigging con IA, subtítulos), con su licencia.
+- `viral_connect_setup`: bienvenida. Te hace 4 preguntas (qué quieres hacer, presupuesto, dispositivo y app de Claude) y te dice qué conectores añadir, gratis y de pago (Blender, Adobe, Canva, Figma, Google Stitch, Descript, ElevenLabs, DaVinci, After Effects, Krita, Inkscape, ComfyUI…), con los pasos.
+- `viral_drawing_style`: lenguaje de formas, línea de acción, silueta y 10 estilos de dibujo (minimalista, detallista, cómic, línea clara, manga, cartoon, vector, 3D toon, acuarela, boceto); ficha de personaje con su esqueleto y prompt.
+- `viral_design_md`: crea el DESIGN.md de tu marca (formato abierto de Google Labs) para que webs, miniaturas y vídeos compartan colores, tipografía y movimiento; avisa de contrastes bajos.
+- Prompt `configurar_mi_estudio`: la bienvenida en un clic.
 - Guías nuevas: `animacion_estilos`, `blender_personajes`, `interoperabilidad`, `curvas_animacion` y `recetas_virales`.

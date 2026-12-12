@@ -183,7 +183,7 @@ export interface Repo {
   nivel: "principiante" | "intermedio" | "avanzado";
 }
 
-export const REPO_CATEGORIES = ["motores_video_codigo", "skills_agentes", "blender", "ia_animacion", "audio_subtitulos", "listas"] as const;
+export const REPO_CATEGORIES = ["motores_video_codigo", "skills_agentes", "blender", "ia_animacion", "audio_subtitulos", "diseno_web", "dibujo", "listas"] as const;
 export type RepoCategory = (typeof REPO_CATEGORIES)[number];
 
 export const REPOS: Repo[] = [
@@ -229,6 +229,18 @@ export const REPOS: Repo[] = [
   { repo: "m-bain/whisperX", para: "Transcripción con tiempos por palabra", licencia: "BSD-2-Clause", categoria: "audio_subtitulos", nivel: "intermedio" },
   { repo: "FFmpeg/FFmpeg", para: "Cortar, convertir, mezclar y exportar todo", licencia: "LGPL/GPL", categoria: "audio_subtitulos", nivel: "intermedio" },
   { repo: "getopenscreen/openscreen", para: "Graba la pantalla y la convierte en una demo pulida", licencia: "MIT", categoria: "audio_subtitulos", nivel: "principiante" },
+  // Diseño web y de marca
+  { repo: "google-labs-code/design.md", para: "Especificación abierta DESIGN.md y su CLI (lint de contraste, exportar a Tailwind y tokens W3C)", licencia: "Apache-2.0", categoria: "diseno_web", nivel: "intermedio" },
+  { repo: "google-labs-code/stitch-skills", para: "Skills de Google Labs para Stitch: diseñar pantallas, escribir DESIGN.md, exportar a React", licencia: "Ver repositorio (no es producto oficial de Google)", categoria: "diseno_web", nivel: "intermedio" },
+  { repo: "VoltAgent/awesome-design-md", para: "DESIGN.md listos sacados de webs conocidas para inspirar tu sistema de diseño", licencia: "MIT", categoria: "diseno_web", nivel: "principiante" },
+  { repo: "VoltAgent/awesome-claude-design", para: "DESIGN.md pensados para Claude Design", licencia: "Ver repositorio", categoria: "diseno_web", nivel: "principiante" },
+  // Dibujo e ilustración
+  { repo: "sandraschi/inkscape-mcp", para: "Claude crea, edita, anima y exporta SVG con Inkscape", licencia: "Ver repositorio", categoria: "dibujo", nivel: "intermedio" },
+  { repo: "Comfy-Org/comfy-mcp", para: "MCP oficial de ComfyUI: imagen y vídeo con modelos abiertos en tu GPU", licencia: "AGPL-3.0 o comercial", categoria: "dibujo", nivel: "avanzado" },
+  { repo: "artokun/comfyui-mcp", para: "MCP + plugin de ComfyUI con 100+ herramientas y skills (Flux, WAN, LTX)", licencia: "Ver repositorio", categoria: "dibujo", nivel: "avanzado" },
+  // Edición en programas profesionales
+  { repo: "samuelgursky/davinci-resolve-mcp", para: "Controlar DaVinci Resolve desde Claude (línea de tiempo, color, render)", licencia: "MIT", categoria: "audio_subtitulos", nivel: "intermedio" },
+  { repo: "dha-aa/ae-motion", para: "Claude anima en After Effects: capas, keyframes, expresiones, cámara 3D, render", licencia: "MIT", categoria: "motores_video_codigo", nivel: "intermedio" },
   // Listas
   { repo: "agmmnn/awesome-blender", para: "Lista curada de add-ons, herramientas, IA/MCP y recursos de Blender", licencia: "Lista", categoria: "listas", nivel: "principiante" },
   { repo: "yihui-dev/awesome-opus5-5-videos", para: "Vídeos hechos con Claude y sus prompts", licencia: "MIT", categoria: "listas", nivel: "principiante" }

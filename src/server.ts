@@ -12,6 +12,7 @@ import {
   scoreChecklist
 } from "./analysis.js";
 import { registerAnimationTools } from "./animation-tools.js";
+import { registerStudioTools } from "./studio-tools.js";
 import { registerMemoryTools } from "./memory-tools.js";
 import type { Store } from "./store.js";
 import { councilVerdict, getPersonas, GOAL_LABELS, GOALS, RUBRIC, type Persona } from "./council.js";
@@ -28,7 +29,7 @@ import {
 } from "./knowledge.js";
 
 export const SERVER_NAME = "viral-video-mcp-server";
-export const SERVER_VERSION = "1.5.0";
+export const SERVER_VERSION = "1.6.0";
 
 export interface ServerOptions {
   /** Almacén de vídeos; si falta, no se registran las herramientas de memoria. */
@@ -88,8 +89,15 @@ function playbookMarkdown(niche: Niche): string {
 }
 
 export function createServer(options: ServerOptions = {}): McpServer {
-  const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
+  const server = new McpServer(
+    { name: SERVER_NAME, version: SERVER_VERSION },
+    {
+      instructions:
+        "Viral Video: knowledge, planning and coaching for short-form vertical videos and animation, in Spanish. The first time a user starts using this server in a conversation, or asks what else to connect, call viral_connect_setup without arguments and ask the user its questions; then call it with the answers to recommend free and paid connectors (Blender, Adobe, Canva, Figma, Google Stitch, the local editor…) with exact steps. Never connect services or handle API keys yourself; give the user the steps."
+    }
+  );
   registerAnimationTools(server);
+  registerStudioTools(server);
   if (options.store && options.userId) registerMemoryTools(server, options.store, options.userId);
 
   // ---------------------------------------------------------------- herramientas
@@ -451,6 +459,25 @@ Call it after viral_council_convene, with one vote per persona (persona_id from 
   }
 
   // ---------------------------------------------------------------- prompts
+
+  server.registerPrompt(
+    "configurar_mi_estudio",
+    {
+      title: "Configurar mi estudio (qué conectar)",
+      description: "Bienvenida: te pregunta qué quieres hacer y te dice qué conectores gratis y de pago añadir y cómo"
+    },
+    async () => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: "Quiero configurar mi estudio de vídeo. Llama a viral_connect_setup sin argumentos, hazme sus preguntas (con opciones para elegir si puedes) y después vuelve a llamarla con mis respuestas. Explícame qué conectar primero, qué es gratis y qué es de pago, y los pasos para cada uno. Responde en español."
+          }
+        }
+      ]
+    })
+  );
 
   server.registerPrompt(
     "crear_video_viral",

@@ -1,0 +1,202 @@
+/**
+ * Herramientas de "estudio": bienvenida para elegir conectores, estilos de dibujo y personajes, y DESIGN.md.
+ */
+import type { McpServer } from "@modelcontextprotocol/server";
+import * as z from "zod/v4";
+import { CONNECTORS, connectorLine, GOAL_LABELS, GOALS, recommendConnectors } from "./connectors.js";
+import { buildDesignMd, characterSheet, DRAW_STYLE_IDS, DRAW_STYLES, PERSONALITIES, SHAPE_LANGUAGE } from "./drawing.js";
+
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
+const formatSchema = z.enum(["markdown", "json"]).default("markdown");
+const md = (lines: (string | false | undefined)[]) => lines.filter(l => l !== false && l !== undefined).join("\n");
+function reply(format: "markdown" | "json", data: object, markdown: () => string) {
+  if (format === "json") return { content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }], structuredContent: data as Record<string, unknown> };
+  return { content: [{ type: "text" as const, text: markdown() }] };
+}
+
+export const WELCOME_QUESTIONS = [
+  { id: "goals", pregunta: "¿Qué quieres hacer? (elige varias)", opciones: GOALS.map(g => ({ valor: g, texto: GOAL_LABELS[g] })) },
+  {
+    id: "budget",
+    pregunta: "¿Cuánto quieres gastar en herramientas?",
+    opciones: [
+      { valor: "solo_gratis", texto: "Solo gratis (o planes gratis)" },
+      { valor: "algo_de_pago", texto: "Algo de pago si merece la pena" },
+      { valor: "lo_mejor", texto: "Lo mejor, aunque sea de pago" }
+    ]
+  },
+  {
+    id: "device",
+    pregunta: "¿Desde dónde trabajas?",
+    opciones: [
+      { valor: "windows", texto: "Ordenador Windows" },
+      { valor: "mac", texto: "Mac" },
+      { valor: "linux", texto: "Linux" },
+      { valor: "solo_movil", texto: "Solo el móvil" }
+    ]
+  },
+  {
+    id: "app",
+    pregunta: "¿Qué app de Claude usas?",
+    opciones: [
+      { valor: "claude_web_o_movil", texto: "Claude en la web o el móvil" },
+      { valor: "claude_desktop", texto: "Claude Desktop" },
+      { valor: "claude_code", texto: "Claude Code" }
+    ]
+  }
+];
+
+export function registerStudioTools(server: McpServer) {
+  server.registerTool(
+    "viral_connect_setup",
+    {
+      title: "Bienvenida: qué conectar",
+      description: `Welcome / onboarding: recommends which connectors and MCP servers to add next to this one (Blender, Adobe, Canva, Figma, Google Stitch, Descript, ElevenLabs, Higgsfield, invideo, Framer, DaVinci Resolve, After Effects, Krita, Inkscape, ComfyUI, the local editor…), split into free and paid, with exact steps.
+Call it WITHOUT answers the first time a user starts using this MCP, or asks what to connect: it returns 4 questions. Ask the user those questions (with your multiple-choice question tool if you have one), then call it again with the answers. Never connect anything yourself: give the user the steps; connectors need the user's own sign-in, and API keys must never be pasted in chat.`,
+      inputSchema: z.strictObject({
+        goals: z.array(z.enum(GOALS)).max(GOALS.length).optional().describe("Lo que quiere hacer el usuario"),
+        budget: z.enum(["solo_gratis", "algo_de_pago", "lo_mejor"]).optional(),
+        device: z.enum(["windows", "mac", "linux", "solo_movil"]).optional(),
+        app: z.enum(["claude_web_o_movil", "claude_desktop", "claude_code"]).optional(),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ goals, budget, device, app, response_format }) => {
+      if (!goals?.length || !budget || !device || !app) {
+        const data = { necesita_respuestas: true, preguntas: WELCOME_QUESTIONS, total_conectores: CONNECTORS.length };
+        return reply(response_format, data, () =>
+          md([
+            "# Bienvenida a Viral Video",
+            "Para recomendarte qué conectar (gratis y de pago), pregunta al usuario estas 4 cosas y vuelve a llamar a `viral_connect_setup` con las respuestas:",
+            ...WELCOME_QUESTIONS.map((q, i) => `\n${i + 1}. **${q.pregunta}** (\`${q.id}\`)\n${q.opciones.map(o => `   - \`${o.valor}\`: ${o.texto}`).join("\n")}`),
+            "\n_Si el usuario tiene prisa, usa: goals=[videos_virales, subtitulos_y_cortes], budget=solo_gratis y pregunta solo el dispositivo y la app._"
+          ])
+        );
+      }
+      const r = recommendConnectors({ goals, budget, device, app });
+      const gratis = [...r.prioridad, ...r.extra].filter(c => c.precio !== "pago");
+      const pago = [...r.prioridad, ...r.extra].filter(c => c.precio === "pago");
+      const data = {
+        objetivos: goals.map(g => GOAL_LABELS[g]),
+        conecta_primero: r.prioridad.map(c => c.id),
+        gratis_o_con_plan_gratis: gratis,
+        de_pago: pago,
+        para_mas_adelante: r.luego.map(x => ({ id: x.c.id, nombre: x.c.nombre, motivo: x.motivo })),
+        aviso: "Los precios y límites cambian: compruébalos en la web de cada herramienta antes de pagar."
+      };
+      return reply(response_format, data, () =>
+        md([
+          "# Tu estudio: qué conectar",
+          `Para: ${goals.map(g => GOAL_LABELS[g]).join(", ")}.`,
+          r.prioridad.length ? `\n**Empieza por estos (en orden):** ${r.prioridad.map(c => c.nombre).join(" → ")}` : "",
+          gratis.length ? "\n## Gratis o con plan gratis" : "",
+          ...gratis.map(c => `- ${connectorLine(c)}`),
+          pago.length ? "\n## De pago" : "",
+          ...pago.map(c => `- ${connectorLine(c)}`),
+          r.luego.length ? "\n## Para más adelante" : "",
+          ...r.luego.map(x => `- **${x.c.nombre}**: ${x.motivo}`),
+          "\n## Cómo se usan juntos",
+          "- Este MCP decide el qué (idea, guion, estilo, plan); los conectores hacen el cómo (editar, animar, diseñar).",
+          "- Ejemplo: viral_animation_plan → Blender (escena) → editor local (subtítulos y música) → Adobe o Canva (miniatura).",
+          "- Para webs: viral_design_md crea tu DESIGN.md → Stitch o Figma generan las pantallas con tu marca → el mismo DESIGN.md mantiene los colores en tus vídeos.",
+          "\n_Seguridad: conecta solo lo que vayas a usar, inicia sesión tú mismo y nunca pegues claves de API en el chat. Los precios cambian: compruébalos antes de pagar._"
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_drawing_style",
+    {
+      title: "Estilo de dibujo y diseño de personaje",
+      description: `Drawing style guide (Spanish): shape language (circle/square/triangle), line of action, silhouette, and 10 styles (${DRAW_STYLE_IDS.join(", ")}) with shapes, line weight, color, shading, detail level, when to use it, how to do it, and an English prompt for image/video AI. With 'character' + 'personality' it returns a character design sheet: dominant shapes, proportions, line of action, steps, how to build its skeleton (2D layers/3D auto-rig), and a ready prompt.`,
+      inputSchema: z.strictObject({
+        style: z.enum(["todos", ...DRAW_STYLE_IDS]).default("todos"),
+        character: z.string().max(500).optional().describe("Idea del personaje o mascota, p. ej. 'un mapache cocinero'"),
+        personality: z.enum(PERSONALITIES).optional().describe("Personalidad que debe transmitir"),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ style, character, personality, response_format }) => {
+      const ids = style === "todos" ? [...DRAW_STYLE_IDS] : [style];
+      const sheet = character ? characterSheet(personality ?? "amable", style === "todos" ? "cartoon_redondo" : style, character) : undefined;
+      const data = { lenguaje_de_formas: SHAPE_LANGUAGE, estilos: ids.map(id => ({ id, ...DRAW_STYLES[id] })), personaje: sheet };
+      return reply(response_format, data, () =>
+        md([
+          sheet ? `# Personaje: ${sheet.idea}` : "# Estilos de dibujo",
+          ...(sheet
+            ? [
+                `Estilo ${sheet.estilo} · forma dominante **${sheet.forma_dominante}**, secundaria ${sheet.forma_secundaria} · ${sheet.proporciones} · línea de acción ${sheet.linea_de_accion} · colores ${sheet.color}.`,
+                "\n## Pasos",
+                ...sheet.pasos.map((p, i) => `${i + 1}. ${p}`),
+                "\n## Esqueleto",
+                ...sheet.esqueleto.map(p => `- ${p}`),
+                "\n## Prompt para IA de imagen o vídeo",
+                "```",
+                sheet.prompt_en,
+                "```"
+              ]
+            : [
+                "\n## Lenguaje de formas",
+                ...Object.entries(SHAPE_LANGUAGE).map(([k, v]) => `- **${k}**: ${v.transmite} (${v.ejemplos})`),
+                "- **Línea de acción:** la primera línea de cada pose; curva = vida, recta = rigidez.",
+                "- **Silueta:** rellénalo de negro; si no se reconoce, rediseña antes de añadir detalle.",
+                "- **Grande–mediano–pequeño:** varía el tamaño de las formas para que no aburra."
+              ]),
+          ...(style === "todos" && sheet ? [] : ids.flatMap(id => {
+            const s = DRAW_STYLES[id];
+            return [`\n## ${s.nombre}`, `- Formas: ${s.formas}`, `- Línea: ${s.linea}`, `- Color: ${s.color}`, `- Sombreado: ${s.sombreado}`, `- Detalle: ${s.detalle}`, `- Cuándo: ${s.cuando}`, `- Cómo: ${s.como_hacerlo}`, `- Prompt: \`${s.prompt_en}\``];
+          }))
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_design_md",
+    {
+      title: "Crear DESIGN.md de tu marca",
+      description: "Create a DESIGN.md (Google Labs' open format, alpha: YAML design tokens + canonical prose sections) from the user's brand colors and fonts, adding video tokens (caption style, motion, safe zones). The same file keeps websites (Google Stitch, Figma, Claude Design, Claude Code), thumbnails and videos on brand. Warns about low WCAG contrast. Save it as DESIGN.md in the project; lint with 'npx @google/design.md lint DESIGN.md'.",
+      inputSchema: z.strictObject({
+        name: z.string().min(1).max(80),
+        description: z.string().max(300).optional(),
+        primary: z.string().describe("Color principal en hex, p. ej. #FF3366"),
+        secondary: z.string().optional(),
+        accent: z.string().optional(),
+        background: z.string().optional(),
+        text: z.string().optional(),
+        heading_font: z.string().max(60).optional(),
+        body_font: z.string().max(60).optional(),
+        personality: z.enum(["minimalista", "atrevido", "premium", "divertido", "tecnico"]).optional(),
+        radius: z.enum(["recto", "suave", "redondo"]).optional()
+      }),
+      annotations: READ_ONLY
+    },
+    async args => {
+      try {
+        const r = buildDesignMd(args);
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: md([
+                `# DESIGN.md de ${args.name}`,
+                r.warnings.length ? `**Avisos de contraste:**\n${r.warnings.map(w => `- ${w}`).join("\n")}\n` : "Contraste correcto (WCAG AA).\n",
+                "Guárdalo como `DESIGN.md` en tu proyecto. Úsalo en Stitch (upload_design_md), en Claude Code o Claude Design para webs, y con el editor local para los colores de subtítulos.",
+                "",
+                "```markdown",
+                r.design_md,
+                "```"
+              ])
+            }
+          ],
+          structuredContent: { design_md: r.design_md, warnings: r.warnings }
+        };
+      } catch (e) {
+        return { isError: true, content: [{ type: "text" as const, text: (e as Error).message }] };
+      }
+    }
+  );
+}
