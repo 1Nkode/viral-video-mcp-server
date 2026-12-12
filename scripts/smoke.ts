@@ -30,6 +30,7 @@ const EXPECTED_TOOLS = [
   "viral_generate_hooks",
   "viral_get_guide",
   "viral_get_niche_playbook",
+  "viral_learning_path",
   "viral_list_my_videos",
   "viral_log_video",
   "viral_my_insights",
@@ -246,6 +247,10 @@ async function exercise(client: Client, label: string) {
   assert.ok(text(dm).includes("version: alpha") && text(dm).includes("## Do's and Don'ts") && text(dm).includes("contraste 1.0:1"), `${label}: design md`);
   const badDm = await client.callTool({ name: "viral_design_md", arguments: { name: "x", primary: "rojo" } });
   assert.ok(badDm.isError, `${label}: design md bad color`);
+  const lp1 = await raw("viral_learning_path", { topic: "blender_3d" });
+  assert.ok(text(lp1).includes("Blender Guru") && text(lp1).includes("Manual de Blender") && text(lp1).includes("Semana 4"), `${label}: learning blender`);
+  const lp2 = await raw("viral_learning_path", { topic: "dibujo", free_only: true, response_format: "json" });
+  assert.ok(text(lp2).includes("Drawabox") && !text(lp2).includes("Domestika"), `${label}: learning free drawing`);
   const gw = await raw("viral_get_guide", { topic: "diseno_web" });
   assert.ok(text(gw).includes("stitch.googleapis.com"), `${label}: web guide`);
   const g = await raw("viral_get_guide", { topic: "interoperabilidad" });

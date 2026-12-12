@@ -4,6 +4,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { CONNECTORS, connectorLine, GOAL_LABELS, GOALS, recommendConnectors } from "./connectors.js";
+import { findResources, LEARN_PATHS, LEARN_TOPIC_LABELS, LEARN_TOPICS } from "./courses.js";
 import { buildDesignMd, characterSheet, DRAW_STYLE_IDS, DRAW_STYLES, PERSONALITIES, SHAPE_LANGUAGE } from "./drawing.js";
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -149,6 +150,37 @@ Call it WITHOUT answers the first time a user starts using this MCP, or asks wha
             const s = DRAW_STYLES[id];
             return [`\n## ${s.nombre}`, `- Formas: ${s.formas}`, `- Línea: ${s.linea}`, `- Color: ${s.color}`, `- Sombreado: ${s.sombreado}`, `- Detalle: ${s.detalle}`, `- Cuándo: ${s.cuando}`, `- Cómo: ${s.como_hacerlo}`, `- Prompt: \`${s.prompt_en}\``];
           }))
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_learning_path",
+    {
+      title: "Dónde aprender (rutas y escuelas verificadas)",
+      description: `Verified places to learn (Dec 2026) — official training and recognised schools/channels: Pixar in a Box (Khan Academy), Blender Studio and the Blender manual, Blender Guru's donut, Toon Boom Learn Portal, DaVinci Resolve official training, School of Motion free courses, Drawabox, Proko, Ctrl+Paint, Alan Becker, 11 Second Club, Krita, Kdenlive, classic books… with price (free / partly free / paid), level and language, plus a 4-week practice path per topic that ends in a published video and uses this MCP's tools. Topics: ${LEARN_TOPICS.join(", ")}.`,
+      inputSchema: z.strictObject({
+        topic: z.enum(LEARN_TOPICS),
+        level: z.enum(["principiante", "intermedio", "avanzado"]).default("principiante"),
+        free_only: z.boolean().default(false).describe("Solo recursos gratis o con parte gratis"),
+        spanish_first: z.boolean().default(true).describe("Poner primero lo que está en español"),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ topic, level, free_only, spanish_first, response_format }) => {
+      const list = findResources({ topic, level, free_only, spanish: spanish_first });
+      const data = { tema: LEARN_TOPIC_LABELS[topic], ruta_4_semanas: LEARN_PATHS[topic], recursos: list };
+      const tag = { gratis: "Gratis", parte_gratis: "Parte gratis", pago: "De pago" } as const;
+      return reply(response_format, data, () =>
+        md([
+          `# Aprender: ${LEARN_TOPIC_LABELS[topic]}`,
+          "\n## Ruta de 4 semanas (30–60 min al día)",
+          ...LEARN_PATHS[topic].map(p => `- ${p}`),
+          "\n## Dónde aprender",
+          ...list.map(r => `- **[${r.nombre}](${r.url})** — ${r.quien}${r.oficial ? " · oficial" : ""}. ${r.por_que}. _${tag[r.precio]}: ${r.precio_detalle}. ${r.formato}. ${r.idioma}._`),
+          "\n_Consejo: termina proyectos pequeños en vez de ver tutoriales sin parar; un clip acabado enseña más que diez a medias. Precios revisados en dic. 2026: compruébalos antes de pagar._"
         ])
       );
     }

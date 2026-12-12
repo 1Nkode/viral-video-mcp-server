@@ -117,5 +117,6 @@ Herramientas para vídeos animados, con conocimiento actualizado a diciembre de 
 - `viral_connect_setup`: bienvenida. Te hace 4 preguntas (qué quieres hacer, presupuesto, dispositivo y app de Claude) y te dice qué conectores añadir, gratis y de pago (Blender, Adobe, Canva, Figma, Google Stitch, Descript, ElevenLabs, DaVinci, After Effects, Krita, Inkscape, ComfyUI…), con los pasos.
 - `viral_drawing_style`: lenguaje de formas, línea de acción, silueta y 10 estilos de dibujo (minimalista, detallista, cómic, línea clara, manga, cartoon, vector, 3D toon, acuarela, boceto); ficha de personaje con su esqueleto y prompt.
 - `viral_design_md`: crea el DESIGN.md de tu marca (formato abierto de Google Labs) para que webs, miniaturas y vídeos compartan colores, tipografía y movimiento; avisa de contrastes bajos.
+- `viral_learning_path`: dónde aprender a dibujar, animar, usar Blender, editar y contar historias (Pixar in a Box, Blender Studio, Blender Guru, Toon Boom, DaVinci Resolve, School of Motion, Drawabox, Proko…), con precio, nivel e idioma, y una ruta de 4 semanas por tema.
 - Prompt `configurar_mi_estudio`: la bienvenida en un clic.
 - Guías nuevas: `animacion_estilos`, `blender_personajes`, `interoperabilidad`, `curvas_animacion` y `recetas_virales`.
