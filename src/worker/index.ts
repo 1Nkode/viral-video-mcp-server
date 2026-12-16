@@ -52,6 +52,10 @@ const provider = new OAuthProvider<Env>({
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
+      if (new URL(request.url).pathname === "/kb-status") {
+        const idx = await kbFor(env).index();
+        return Response.json({ kb: idx.kb, notas: idx.count, generado: idx.built, licencia: "CC BY 4.0 (LihFolk Vault V1)" });
+      }
       return await provider.fetch(request, env, ctx);
     } catch (error) {
       const url = new URL(request.url);
