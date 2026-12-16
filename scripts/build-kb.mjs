@@ -10,7 +10,7 @@ const out = join(new URL("..", import.meta.url).pathname, "kb-public", kb);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "notes"), { recursive: true });
 
-const SKIP_DIRS = new Set([".obsidian", ".claude", "_tools", ".git", ".trash"]);
+const SKIP_DIRS = new Set([".obsidian", ".claude", ".git", ".trash"]);
 const SKIP_FILES = new Set(["CLAUDE.md", "AGENTS.md"]);
 const EXT = /\.(md|luau|py)$/i;
 
@@ -35,9 +35,10 @@ for (const f of files) {
   const raw = readFileSync(f, "utf8");
   const parts = rel.split("/");
   const isMd = /\.md$/i.test(rel);
-  const title = parts[parts.length - 1].replace(/\.md$/i, "");
-  const section = parts.length > 1 ? parts[0] : "General";
-  let id = slug(parts.length > 1 ? `${parts[0].replace(/^\d+\s*/, "")}--${title}` : title);
+  const base = parts[parts.length - 1].replace(/\.md$/i, "");
+  const title = /^(SKILL|README|index)$/i.test(base) && parts.length > 2 ? `${parts[parts.length - 2]} (${base})` : base;
+  const section = parts.length > 1 ? (parts[0] === "_tools" ? "Vault Tools (scripts)" : parts[0]) : "General";
+  let id = slug(parts.length > 1 ? `${section.replace(/^\d+\s*/, "")}--${title}` : title);
   while (used.has(id)) id += "-x";
   used.add(id);
   const ext = isMd ? "md" : rel.split(".").pop();
