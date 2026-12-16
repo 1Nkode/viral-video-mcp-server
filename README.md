@@ -121,5 +121,8 @@ Herramientas para vídeos animados, con conocimiento actualizado a diciembre de 
 - `viral_film_techniques`: técnicas de películas y series de animación premiadas (KPop Demon Hunters, Flow, El chico y la garza, El viaje de Chihiro, Spider-Verse, Pinocho de del Toro, Pixar, Robot salvaje, El Gato con Botas, Klaus, Arcane, Los Mitchell) explicadas y aplicadas a Blender, CapCut y código. Solo técnicas, nunca personajes.
 - `viral_pro_techniques`: edición profesional por áreas: montaje (regla de seis de Murch, corte en la acción, J/L, match cut, encuadre centrado), retención, color (scopes, línea de piel), iluminación, sombras, composición (light wrap, grano, negros), sonido y acabado.
 - `viral_polish_review`: describe tu edición y te da una nota y las mejoras por prioridad antes de publicar.
+- `viral_tech_specs`: especificaciones por plataforma, resoluciones, fps, códecs y audio, texturas PBR, render en Blender 5 y recetas de After Effects.
+- `viral_marketing_playbook`: qué vídeo hacer según lo que sabe tu público, estructuras de guion, formatos de anuncio y cómo probarlos.
+- `viral_image_prompt`: prompt listo para generar imágenes con IA (miniatura, anuncio, personaje, fondo, producto, póster, textura) y qué generador usar.
 - Prompt `configurar_mi_estudio`: la bienvenida en un clic.
 - Guías nuevas: `animacion_estilos`, `blender_personajes`, `interoperabilidad`, `curvas_animacion` y `recetas_virales`.

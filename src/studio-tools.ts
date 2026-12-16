@@ -5,6 +5,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { CONNECTORS, connectorLine, GOAL_LABELS, GOALS, recommendConnectors } from "./connectors.js";
 import { CRAFT, CRAFT_AREAS, polishReview } from "./craft.js";
+import { AWARENESS, buildImagePrompt, IMAGE_MODELS, IMAGE_PURPOSES, MARKETING, SPEC_TOPICS, SPECS } from "./expert.js";
 import { FILMS, UNIVERSAL_LESSONS } from "./films.js";
 import { findResources, LEARN_PATHS, LEARN_TOPIC_LABELS, LEARN_TOPICS } from "./courses.js";
 import { buildDesignMd, characterSheet, DRAW_STYLE_IDS, DRAW_STYLES, PERSONALITIES, SHAPE_LANGUAGE } from "./drawing.js";
@@ -275,6 +276,87 @@ Call it WITHOUT answers the first time a user starts using this MCP, or asks wha
           r.mejoras.length ? "\n## Mejoras, por prioridad" : "\nTodo lo esencial está cubierto. Haz la revisión final en el móvil sin sonido.",
           ...r.mejoras.map(m => `- **[${m.prioridad}] ${m.tecnica}** (${m.area}): ${m.como}`),
           "\n_La revisión se basa en tu descripción, no ve el vídeo. Para más detalle: viral_pro_techniques._"
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_tech_specs",
+    {
+      title: "Especificaciones técnicas",
+      description: `Technical reference (Spanish, Dec 2026): ${SPEC_TOPICS.join(", ")} — platform video specs and safe zones, resolutions/fps/codecs/audio levels, PBR textures and resolution/texel density, Blender 5 render settings (EEVEE vs Cycles, AgX, denoise, transparent output) and After Effects recipes (easing, wiggle, loopOut, posterizeTime, valueAtTime, track mattes, export).`,
+      inputSchema: z.strictObject({ topic: z.enum(["todos", ...SPEC_TOPICS]).default("todos"), response_format: formatSchema }),
+      annotations: READ_ONLY
+    },
+    async ({ topic, response_format }) => {
+      const ids = topic === "todos" ? [...SPEC_TOPICS] : [topic];
+      const data = Object.fromEntries(ids.map(id => [id, SPECS[id]]));
+      return reply(response_format, data, () => md(["# Especificaciones técnicas", ...ids.flatMap(id => [`\n## ${SPECS[id].titulo}`, ...SPECS[id].puntos.map(p => `- ${p}`)])]));
+    }
+  );
+
+  server.registerTool(
+    "viral_marketing_playbook",
+    {
+      title: "Marketing con vídeo",
+      description: "Video marketing playbook (Spanish): what to make for each awareness stage (unaware → most aware), ad/script structures (Hook-Problem-Solution-Proof-CTA, PAS, Before-After-Bridge, AIDA, demo), ad formats, creative testing (change only the hook, hook rate, hold rate) and rules. Pass 'stage' to focus on one audience stage.",
+      inputSchema: z.strictObject({ stage: z.enum(["todas", ...AWARENESS]).default("todas"), response_format: formatSchema }),
+      annotations: READ_ONLY
+    },
+    async ({ stage, response_format }) => {
+      const stages = stage === "todas" ? [...AWARENESS] : [stage];
+      const data = { etapas: Object.fromEntries(stages.map(s => [s, MARKETING.etapas[s]])), estructuras: MARKETING.estructuras, formatos: MARKETING.formatos_anuncio, pruebas: MARKETING.pruebas, reglas: MARKETING.reglas };
+      return reply(response_format, data, () =>
+        md([
+          "# Marketing con vídeo",
+          "\n## Qué hacer según lo que sabe tu público",
+          ...stages.map(s => { const e = MARKETING.etapas[s]; return `- **${s.replace(/_/g, " ")}** — ${e.quien}. Formato: ${e.formato}. Gancho: ${e.gancho}.`; }),
+          "\n## Estructuras de guion",
+          ...MARKETING.estructuras.map(e => `- **${e.nombre}:** ${e.uso}`),
+          "\n## Formatos de anuncio que funcionan",
+          ...MARKETING.formatos_anuncio.map(f => `- ${f}`),
+          "\n## Cómo probar",
+          ...MARKETING.pruebas.map(p => `- ${p}`),
+          "\n## Reglas",
+          ...MARKETING.reglas.map(r => `- ${r}`),
+          "\n_Para escribir el guion: viral_generate_hooks y viral_analyze_script; para validarlo: viral_council_convene._"
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_image_prompt",
+    {
+      title: "Prompt para generar imágenes con IA",
+      description: "Build a ready-to-paste English prompt for AI image generators for a given purpose (thumbnail, ad, character, background, product, poster with text, seamless texture), plus which model fits best (GPT Image, Nano Banana, Midjourney, Ideogram, Recraft, Firefly, FLUX/ComfyUI), prompting tips (structure, light, consistency, text) and legal notes. Original subjects only.",
+      inputSchema: z.strictObject({
+        subject: z.string().min(3).max(500).describe("Qué quieres en la imagen (en cualquier idioma)"),
+        purpose: z.enum(IMAGE_PURPOSES),
+        style: z.string().max(100).optional(),
+        mood: z.string().max(60).optional(),
+        text: z.string().max(40).optional().describe("Texto exacto que debe aparecer (corto)"),
+        aspect: z.enum(["9:16", "1:1", "4:5", "16:9"]).optional(),
+        brand_colors: z.array(z.string().max(9)).max(5).optional(),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ response_format, ...a }) => {
+      const r = buildImagePrompt(a);
+      return reply(response_format, { ...r, modelos: IMAGE_MODELS }, () =>
+        md([
+          "# Prompt de imagen",
+          "```",
+          r.prompt,
+          "```",
+          `**Modelo recomendado:** ${r.modelo_recomendado}`,
+          "\n## Consejos",
+          ...r.consejos.map(c => `- ${c}`),
+          "\n## Generadores (dic. 2026)",
+          ...IMAGE_MODELS.map(m => `- **${m.modelo}:** ${m.mejor_para}. _${m.precio}._`),
+          `\n_${r.legal} Los precios cambian: compruébalos._`
         ])
       );
     }

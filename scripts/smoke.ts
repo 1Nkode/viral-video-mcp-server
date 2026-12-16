@@ -31,15 +31,18 @@ const EXPECTED_TOOLS = [
   "viral_generate_hooks",
   "viral_get_guide",
   "viral_get_niche_playbook",
+  "viral_image_prompt",
   "viral_learning_path",
   "viral_list_my_videos",
   "viral_log_video",
+  "viral_marketing_playbook",
   "viral_my_insights",
   "viral_open_source_repos",
   "viral_polish_review",
   "viral_prepublish_checklist",
   "viral_pro_techniques",
   "viral_recommend_length",
+  "viral_tech_specs",
   "viral_update_stats"
 ];
 
@@ -268,6 +271,12 @@ async function exercise(client: Client, label: string) {
   assert.ok(text(pt).includes("Murch") && text(pt).includes("Light wrap") && text(pt).includes("LUFS"), `${label}: pro techniques`);
   const pr2 = await raw("viral_polish_review", { description: "Empieza con el resultado, cortes en el beat, subtítulos grandes", kind: "producto", response_format: "json" });
   assert.ok(text(pr2).includes("Sombra de contacto") && text(pr2).includes("alta"), `${label}: polish review`);
+  const ts = await raw("viral_tech_specs", {});
+  assert.ok(text(ts).includes("1080×1920") && text(ts).includes("posterizeTime") && text(ts).includes("AgX") && text(ts).includes("Non-Color"), `${label}: tech specs`);
+  const mk = await raw("viral_marketing_playbook", { stage: "consciente_del_problema" });
+  assert.ok(text(mk).includes("PAS") && text(mk).includes("tasa de gancho"), `${label}: marketing`);
+  const ip = await raw("viral_image_prompt", { subject: "una taza de café humeante", purpose: "miniatura", text: "5 TRUCOS" });
+  assert.ok(text(ip).includes('"5 TRUCOS"') && text(ip).includes("16:9") && text(ip).includes("Ideogram"), `${label}: image prompt`);
   const gw = await raw("viral_get_guide", { topic: "diseno_web" });
   assert.ok(text(gw).includes("stitch.googleapis.com"), `${label}: web guide`);
   const g = await raw("viral_get_guide", { topic: "interoperabilidad" });
