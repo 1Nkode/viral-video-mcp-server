@@ -16,6 +16,7 @@ import { registerStudioTools } from "./studio-tools.js";
 import { TOOL_NUDGES } from "./connectors.js";
 import { registerMemoryTools } from "./memory-tools.js";
 import type { Store } from "./store.js";
+import { registerRobloxTools, type KbSource } from "./kb.js";
 import { councilVerdict, getPersonas, GOAL_LABELS, GOALS, RUBRIC, type Persona } from "./council.js";
 import {
   CHECKLIST,
@@ -30,13 +31,15 @@ import {
 } from "./knowledge.js";
 
 export const SERVER_NAME = "viral-video-mcp-server";
-export const SERVER_VERSION = "2.2.0";
+export const SERVER_VERSION = "2.3.0";
 
 export interface ServerOptions {
   /** Almacén de vídeos; si falta, no se registran las herramientas de memoria. */
   store?: Store;
   /** Usuario identificado (el de Google en producción). */
   userId?: string;
+  /** Base de conocimiento de Roblox (archivos estáticos o disco). */
+  kb?: KbSource;
 }
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -94,7 +97,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
       instructions:
-        "Viral Video: knowledge, planning and coaching for short-form vertical videos and animation, in Spanish. MANDATORY FIRST STEP in every conversation that uses this server: before the first task, call viral_connection_check passing the names of the tools and connectors you can see. If essentials (local editor, Blender, Adobe or Canva) are missing, show the user the returned message, explain that the experience is much better with them, and ask them to connect them before continuing; if they decline or can't, continue with what is available and do not ask again in that conversation. To choose more connectors by goal and budget, use viral_connect_setup. Never connect services or handle API keys yourself; give the user the steps."
+        "Viral Video: knowledge, planning and coaching for short-form vertical videos and animation, in Spanish, plus a Roblox game-development knowledge base (roblox_* tools: search it before writing Luau or advising on Roblox, and combine it with the Roblox Studio connector to build games). MANDATORY FIRST STEP in every conversation that uses this server: before the first task, call viral_connection_check passing the names of the tools and connectors you can see. If essentials (local editor, Blender, Adobe or Canva) are missing, show the user the returned message, explain that the experience is much better with them, and ask them to connect them before continuing; if they decline or can't, continue with what is available and do not ask again in that conversation. To choose more connectors by goal and budget, use viral_connect_setup. Never connect services or handle API keys yourself; give the user the steps."
     }
   );
   // Recordatorio de conexión en las herramientas que funcionan mejor con un conector.
@@ -111,6 +114,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
   };
   registerAnimationTools(server);
   registerStudioTools(server);
+  if (options.kb) registerRobloxTools(server, options.kb);
   if (options.store && options.userId) registerMemoryTools(server, options.store, options.userId);
 
   // ---------------------------------------------------------------- herramientas

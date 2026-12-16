@@ -14,7 +14,8 @@ export const GOALS = [
   "miniaturas_y_graficos",
   "diseno_web",
   "voz_y_audio",
-  "video_con_ia"
+  "video_con_ia",
+  "juegos_roblox"
 ] as const;
 export type Goal = (typeof GOALS)[number];
 
@@ -28,7 +29,8 @@ export const GOAL_LABELS: Record<Goal, string> = {
   miniaturas_y_graficos: "Miniaturas, portadas y gráficos para redes",
   diseno_web: "Diseñar páginas web y apps",
   voz_y_audio: "Voz en off, música y efectos",
-  video_con_ia: "Generar vídeo o avatares con IA"
+  video_con_ia: "Generar vídeo o avatares con IA",
+  juegos_roblox: "Crear juegos en Roblox (y sus tráileres)"
 };
 
 export type Price = "gratis" | "freemium" | "pago";
@@ -76,6 +78,20 @@ export const CONNECTORS: Connector[] = [
     url: "https://github.com/1Nkode/viral-video-mcp-server/tree/main/editor",
     necesita_pc: true,
     oficial: true
+  },
+  {
+    id: "roblox_studio",
+    nombre: "Roblox Studio (MCP oficial, integrado en Studio)",
+    para: "Claude explora y edita tu juego abierto: scripts Luau, ejecutar código, pruebas de juego, capturas y vídeo, buscar e insertar modelos, generar mallas, materiales y animaciones con la IA de Roblox",
+    objetivos: ["juegos_roblox", "animacion_3d", "personajes_y_rigging"],
+    precio: "gratis",
+    precio_detalle: "Gratis con Roblox Studio; algunas herramientas generativas tienen cupos",
+    como: "instalacion_local",
+    pasos: "Abre Roblox Studio → Assistant → menú … → Manage MCP Servers → activa 'Enable Studio as MCP server' → en Quick connect elige Claude Desktop (o añade el comando %LOCALAPPDATA%\\Roblox\\mcp.bat) → reinicia Claude Desktop.",
+    url: "https://create.roblox.com/docs/studio/mcp",
+    necesita_pc: true,
+    oficial: true,
+    nota: "Trabaja sobre el lugar abierto: guarda una copia antes de pedir cambios grandes. El servidor antiguo de GitHub (studio-rust-mcp-server) está archivado; usa el integrado."
   },
   // Directorio de Claude
   {
@@ -380,7 +396,8 @@ export const RECOMMENDED = [
   { id: "elevenlabs", detecta: ["elevenlabs"], por_que: "Voz en off, efectos de sonido y música." },
   { id: "descript", detecta: ["descript"], por_que: "Editar por texto y pulir el audio." },
   { id: "figma", detecta: ["figma", "stitch"], por_que: "Diseñar webs y piezas de marca (vale Figma o Stitch)." },
-  { id: "higgsfield", detecta: ["higgsfield", "invideo", "comfy"], por_que: "Vídeo e imagen con IA (vale Higgsfield, invideo o ComfyUI)." }
+  { id: "higgsfield", detecta: ["higgsfield", "invideo", "comfy"], por_que: "Vídeo e imagen con IA (vale Higgsfield, invideo o ComfyUI)." },
+  { id: "roblox_studio", detecta: ["roblox"], por_que: "Para crear juegos de Roblox: Claude edita, prueba y graba tu juego en Studio usando la guía roblox_*." }
 ] as const;
 
 export function connectionCheck(connected: string[], device: "pc" | "solo_movil" = "pc") {
@@ -400,5 +417,6 @@ export const TOOL_NUDGES: Record<string, string> = {
   viral_animation_plan: "🔌 Para animarlo de verdad conecta Blender y el editor local (gratis). Pasos: viral_connection_check.",
   viral_animation_prompt: "🔌 Con Blender, Higgsfield o ComfyUI conectados Claude puede generar este estilo directamente. Pasos: viral_connection_check.",
   viral_image_prompt: "🔌 Con Adobe, Canva o un generador de imágenes conectado, Claude puede crear la imagen sin que copies nada. Pasos: viral_connection_check.",
+  roblox_game_media_plan: "🔌 Con el conector Roblox Studio Claude graba el juego por ti, y con el editor local monta el tráiler. Pasos: viral_connection_check.",
   viral_design_md: "🔌 Con Stitch o Figma conectados, Claude aplica este DESIGN.md a tus pantallas. Pasos: viral_connection_check."
 };

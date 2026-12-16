@@ -9,6 +9,10 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
 const EXPECTED_TOOLS = [
+  "roblox_game_media_plan",
+  "roblox_kb_read",
+  "roblox_kb_search",
+  "roblox_kb_sections",
   "viral_analyze_script",
   "viral_animation_coach",
   "viral_animation_plan",
@@ -209,6 +213,21 @@ async function exercise(client: Client, label: string) {
     assert.ok(!r.isError, `${label}: ${name} failed: ${text(r)}`);
     return r;
   };
+  // Base de conocimiento de Roblox
+  const rs = await raw("roblox_kb_search", { query: "guardar inventario con DataStore" });
+  assert.match(text(rs), /DataStore|Inventory/i, `${label}: roblox search`);
+  assert.match(text(rs), /CC BY 4\.0/, `${label}: roblox attribution`);
+  const rr = await raw("roblox_kb_read", { note: "Roblox Studio MCP Server", max_chars: 3000 });
+  assert.match(text(rr), /Enable Studio as MCP server/, `${label}: roblox read`);
+  assert.match(text(rr), /offset=3000/, `${label}: roblox paging`);
+  const rsec = await raw("roblox_kb_sections", {});
+  assert.match(text(rsec), /Luau Cookbook/, `${label}: roblox sections`);
+  const rsec2 = await raw("roblox_kb_sections", { section: "luau cookbook", limit: 5 });
+  assert.match(text(rsec2), /offset=5/, `${label}: roblox section paging`);
+  const rm = await raw("roblox_game_media_plan", { game: "obby de lava" });
+  assert.match(text(rm), /512×512/, `${label}: roblox media`);
+  const rbad = await client.callTool({ name: "roblox_kb_read", arguments: { note: "" } });
+  assert.ok(rbad.isError, `${label}: empty note rejected`);
   const aplan = await raw("viral_animation_plan", { idea: "Cómo hacer pan en 30 segundos", niche: "comida", platform: "tiktok", level: "principiante", response_format: "json" });
   const pj = JSON.parse(text(aplan));
   assert.equal(pj.estilo, "stop_motion_cgi", `${label}: default style for comida`);

@@ -10,13 +10,22 @@ import { createServer, SERVER_VERSION } from "../server.js";
 import { D1Store, type D1Like } from "../store.js";
 import { handleDefault, type AuthProps, type Env } from "./auth.js";
 import { homePage, PUBLIC_URL } from "./pages.js";
+import { makeKbSource, type KbSource } from "../kb.js";
+
+let kb: KbSource | undefined;
+const kbFor = (env: Env) =>
+  (kb ??= makeKbSource(async path => {
+    const res = await env.ASSETS.fetch(new Request(`https://assets.local/${path.split("/").map(encodeURIComponent).join("/")}`));
+    if (!res.ok) throw new Error(`asset ${path}: ${res.status}`);
+    return res.text();
+  }));
 
 const mcpApi = {
   async fetch(request: Request, env: Env, ctx: OAuthResourceContext<AuthProps>): Promise<Response> {
     const userId = ctx.props?.userId;
     if (!userId) return new Response("Unauthorized", { status: 401 });
     const store = new D1Store(env.DB as unknown as D1Like);
-    const handler = createMcpHandler(() => createServer({ store, userId }));
+    const handler = createMcpHandler(() => createServer({ store, userId, kb: kbFor(env) }));
     return handler.fetch(request);
   }
 };

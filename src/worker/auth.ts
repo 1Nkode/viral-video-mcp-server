@@ -15,6 +15,7 @@ export interface Env {
   DB: D1Database;
   OAUTH_PROVIDER: OAuthHelpers;
   GOOGLE_CLIENT_ID: string;
+  ASSETS: Fetcher;
 }
 
 export interface AuthProps {

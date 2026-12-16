@@ -15,11 +15,15 @@ import { createMcpHandler } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { createServer, SERVER_NAME, SERVER_VERSION } from "./server.js";
 import { MemoryStore } from "./store.js";
+import { readFile } from "node:fs/promises";
+import { makeKbSource } from "./kb.js";
 
 // En Node la memoria es local y temporal (se borra al reiniciar), con un único usuario "local".
 // Desactívala con MEMORY=off. La versión pública (Cloudflare) usa D1 y login con Google.
 const store = process.env.MEMORY === "off" ? undefined : new MemoryStore();
-const factory = () => createServer({ store, userId: "local" });
+const kbRoot = new URL("../kb-public/", import.meta.url);
+const kb = makeKbSource(path => readFile(new URL(path.split("/").map(encodeURIComponent).join("/"), kbRoot), "utf8"));
+const factory = () => createServer({ store, userId: "local", kb });
 
 if (process.env.TRANSPORT === "stdio") {
   serveStdio(factory);

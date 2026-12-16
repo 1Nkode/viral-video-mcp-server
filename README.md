@@ -80,7 +80,18 @@ Estructura:
 
 El servidor no guarda nada: cada petición se procesa en memoria y se descarta. No usa cookies, cuentas ni analítica.
 
+### Desarrollo de juegos en Roblox (v2.3.0)
+- `roblox_kb_search`: busca (en español o inglés) en una guía de ~840 notas de nivel senior sobre Roblox Studio, Luau, red, DataStores, UI, mundos, iluminación/VFX/audio, animación, jugabilidad, diseño, monetización, live ops, rendimiento, anti-exploits, IA y el MCP de Roblox Studio, Blender, recetario de Luau, marketing y casos de juegos top.
+- `roblox_kb_read`: lee una nota completa (paginada), con su código y sus notas enlazadas.
+- `roblox_kb_sections`: secciones e índice; empieza por la nota "00 Start Here" (rutas por perfil).
+- `roblox_game_media_plan`: icono, miniaturas, tráiler y vídeos para redes de tu juego, uniendo el conector Roblox Studio, Blender y el editor local.
+- Conector recomendado nuevo: **Roblox Studio** (MCP oficial integrado en Studio).
+
+La guía viene de **LihFolk Vault V1**, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); se regenera con `node scripts/build-kb.mjs <carpeta_del_vault> roblox`. Roblox es marca de Roblox Corporation; este proyecto no está afiliado.
+
 ## Licencia
+
+El contenido de `kb-public/roblox` es de LihFolk Vault V1 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/); el resto del código, MIT.
 
 MIT
 
