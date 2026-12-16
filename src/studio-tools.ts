@@ -3,7 +3,7 @@
  */
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import { CONNECTORS, connectorLine, GOAL_LABELS, GOALS, recommendConnectors } from "./connectors.js";
+import { connectionCheck, CONNECTORS, connectorLine, GOAL_LABELS, GOALS, recommendConnectors } from "./connectors.js";
 import { CRAFT, CRAFT_AREAS, polishReview } from "./craft.js";
 import { AWARENESS, buildImagePrompt, IMAGE_MODELS, IMAGE_PURPOSES, MARKETING, SPEC_TOPICS, SPECS } from "./expert.js";
 import { FILMS, UNIVERSAL_LESSONS } from "./films.js";
@@ -105,6 +105,40 @@ Call it WITHOUT answers the first time a user starts using this MCP, or asks wha
           "- Ejemplo: viral_animation_plan → Blender (escena) → editor local (subtítulos y música) → Adobe o Canva (miniatura).",
           "- Para webs: viral_design_md crea tu DESIGN.md → Stitch o Figma generan las pantallas con tu marca → el mismo DESIGN.md mantiene los colores en tus vídeos.",
           "\n_Seguridad: conecta solo lo que vayas a usar, inicia sesión tú mismo y nunca pegues claves de API en el chat. Los precios cambian: compruébalos antes de pagar._"
+        ])
+      );
+    }
+  );
+
+  server.registerTool(
+    "viral_connection_check",
+    {
+      title: "Comprobar conexiones",
+      description: `Check which of the connectors this MCP needs for the best experience are connected, and get the message to show the user. CALL IT ONCE AT THE START of every conversation that uses this server, before the first task, passing in 'connected' the names of the tools and connectors you can currently see in your tool list (e.g. "editor_render", "Blender", "Adobe", "Canva", "ElevenLabs"). Essentials: the local editor, Blender and Adobe or Canva. If essentials are missing, show the user the returned message and ask them to connect them before continuing; if they say no or can't (e.g. on a phone), continue with what is available and don't insist again in that conversation. Never connect anything yourself.`,
+      inputSchema: z.strictObject({
+        connected: z.array(z.string().max(120)).max(300).default([]).describe("Nombres de herramientas o conectores que ves ahora mismo"),
+        device: z.enum(["pc", "solo_movil"]).default("pc").describe("solo_movil si el usuario solo usa el móvil"),
+        response_format: formatSchema
+      }),
+      annotations: READ_ONLY
+    },
+    async ({ connected, device, response_format }) => {
+      const r = connectionCheck(connected, device);
+      return reply(response_format, r, () =>
+        md([
+          r.completo ? "# ✅ Tienes lo imprescindible conectado" : "# 🔌 Para la mejor experiencia, conecta esto primero",
+          r.conectados.length ? `Ya conectado: ${r.conectados.join(", ")}.` : "",
+          ...(r.completo
+            ? []
+            : [
+                "\n**Mensaje para el usuario (muéstraselo y espera a que conecte o diga que no):**",
+                "> Para que pueda editar, animar y diseñar por ti de verdad (y no solo darte instrucciones), necesito que conectes:",
+                ...r.faltan_imprescindibles.map(c => `> - **${c.nombre}** — ${c.por_que}\n>   Cómo: ${c.pasos}${c.url ? ` (${c.url})` : ""}`),
+                "> Cuando lo tengas, dime «listo» y seguimos. Si ahora no puedes, sigo con lo que hay."
+              ]),
+          r.recomendados_que_faltan.length ? "\n**Recomendados (opcional):**" : "",
+          ...r.recomendados_que_faltan.map(c => `- **${c.nombre}** — ${c.por_que} Cómo: ${c.pasos}`),
+          "\n_Nadie puede conectar estos servicios por ti: cada uno pide tu propio inicio de sesión. Nunca pegues claves de API en el chat._"
         ])
       );
     }

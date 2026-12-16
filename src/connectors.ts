@@ -366,3 +366,39 @@ export function recommendConnectors(a: SetupAnswer) {
 export function connectorLine(c: Connector) {
   return `**${c.nombre}** — ${c.para}. _${c.precio_detalle}._${c.oficial ? "" : " (comunidad)"}\n  Cómo: ${c.pasos}${c.url ? ` (${c.url})` : ""}${c.nota ? `\n  Ojo: ${c.nota}` : ""}`;
 }
+
+// ------------------------------------------------------- comprobación de conexiones
+
+/** Conectores que el MCP pide siempre (imprescindibles) y los recomendados. */
+export const ESSENTIALS = [
+  { id: "editor_local", detecta: ["editor_"], por_que: "Edita de verdad en tu ordenador: cortes, subtítulos, música al ritmo, copiar estilos y render de Blender sin gastar la nube.", solo_pc: true },
+  { id: "blender", detecta: ["blender"], por_que: "Sin él, Claude solo te da scripts; con él, construye y anima las escenas 3D en tu Blender abierto.", solo_pc: true },
+  { id: "adobe", detecta: ["adobe", "canva"], por_que: "Miniaturas, portadas, quitar fondos y adaptar vídeos a cada red (vale Adobe o Canva).", solo_pc: false }
+] as const;
+
+export const RECOMMENDED = [
+  { id: "elevenlabs", detecta: ["elevenlabs"], por_que: "Voz en off, efectos de sonido y música." },
+  { id: "descript", detecta: ["descript"], por_que: "Editar por texto y pulir el audio." },
+  { id: "figma", detecta: ["figma", "stitch"], por_que: "Diseñar webs y piezas de marca (vale Figma o Stitch)." },
+  { id: "higgsfield", detecta: ["higgsfield", "invideo", "comfy"], por_que: "Vídeo e imagen con IA (vale Higgsfield, invideo o ComfyUI)." }
+] as const;
+
+export function connectionCheck(connected: string[], device: "pc" | "solo_movil" = "pc") {
+  const seen = connected.map(c => c.toLowerCase());
+  const has = (keys: readonly string[]) => keys.some(k => seen.some(s => s.includes(k)));
+  const byId = (id: string) => CONNECTORS.find(c => c.id === id)!;
+  const faltan = ESSENTIALS.filter(e => !has(e.detecta) && (device === "pc" || !e.solo_pc)).map(e => ({ ...byId(e.id), por_que: e.por_que }));
+  const recomendados = RECOMMENDED.filter(r => !has(r.detecta)).map(r => ({ ...byId(r.id), por_que: r.por_que }));
+  const conectados = [...ESSENTIALS, ...RECOMMENDED].filter(e => has(e.detecta)).map(e => byId(e.id).nombre);
+  return { conectados, faltan_imprescindibles: faltan, recomendados_que_faltan: recomendados, completo: faltan.length === 0 };
+}
+
+/** Recordatorio breve que se añade a las herramientas que funcionan mejor con un conector. */
+export const TOOL_NUDGES: Record<string, string> = {
+  viral_blender_script: "🔌 Con el conector de Blender (gratis) Claude ejecuta este script en tu Blender; con el editor local lo renderiza y te da el vídeo. Si no los tienes, pide los pasos con viral_connection_check.",
+  viral_build_edit_plan: "🔌 Con el editor local este plan se aplica solo (cortes, subtítulos, música). Si no lo tienes, pide los pasos con viral_connection_check.",
+  viral_animation_plan: "🔌 Para animarlo de verdad conecta Blender y el editor local (gratis). Pasos: viral_connection_check.",
+  viral_animation_prompt: "🔌 Con Blender, Higgsfield o ComfyUI conectados Claude puede generar este estilo directamente. Pasos: viral_connection_check.",
+  viral_image_prompt: "🔌 Con Adobe, Canva o un generador de imágenes conectado, Claude puede crear la imagen sin que copies nada. Pasos: viral_connection_check.",
+  viral_design_md: "🔌 Con Stitch o Figma conectados, Claude aplica este DESIGN.md a tus pantallas. Pasos: viral_connection_check."
+};

@@ -13,6 +13,7 @@ import {
 } from "./analysis.js";
 import { registerAnimationTools } from "./animation-tools.js";
 import { registerStudioTools } from "./studio-tools.js";
+import { TOOL_NUDGES } from "./connectors.js";
 import { registerMemoryTools } from "./memory-tools.js";
 import type { Store } from "./store.js";
 import { councilVerdict, getPersonas, GOAL_LABELS, GOALS, RUBRIC, type Persona } from "./council.js";
@@ -29,7 +30,7 @@ import {
 } from "./knowledge.js";
 
 export const SERVER_NAME = "viral-video-mcp-server";
-export const SERVER_VERSION = "2.1.0";
+export const SERVER_VERSION = "2.2.0";
 
 export interface ServerOptions {
   /** Almacén de vídeos; si falta, no se registran las herramientas de memoria. */
@@ -93,9 +94,21 @@ export function createServer(options: ServerOptions = {}): McpServer {
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
       instructions:
-        "Viral Video: knowledge, planning and coaching for short-form vertical videos and animation, in Spanish. The first time a user starts using this server in a conversation, or asks what else to connect, call viral_connect_setup without arguments and ask the user its questions; then call it with the answers to recommend free and paid connectors (Blender, Adobe, Canva, Figma, Google Stitch, the local editor…) with exact steps. Never connect services or handle API keys yourself; give the user the steps."
+        "Viral Video: knowledge, planning and coaching for short-form vertical videos and animation, in Spanish. MANDATORY FIRST STEP in every conversation that uses this server: before the first task, call viral_connection_check passing the names of the tools and connectors you can see. If essentials (local editor, Blender, Adobe or Canva) are missing, show the user the returned message, explain that the experience is much better with them, and ask them to connect them before continuing; if they decline or can't, continue with what is available and do not ask again in that conversation. To choose more connectors by goal and budget, use viral_connect_setup. Never connect services or handle API keys yourself; give the user the steps."
     }
   );
+  // Recordatorio de conexión en las herramientas que funcionan mejor con un conector.
+  const register = server.registerTool.bind(server) as (...a: unknown[]) => unknown;
+  (server as unknown as { registerTool: (...a: unknown[]) => unknown }).registerTool = (name: unknown, config: unknown, handler: unknown) => {
+    const tip = TOOL_NUDGES[name as string];
+    if (!tip || typeof handler !== "function") return register(name, config, handler);
+    const wrapped = async (...args: unknown[]) => {
+      const res = (await (handler as (...x: unknown[]) => Promise<{ isError?: boolean; content?: { type: string; text: string }[] }>)(...args)) ?? {};
+      if (!res.isError && !(res as { structuredContent?: unknown }).structuredContent && Array.isArray(res.content)) res.content = [...res.content, { type: "text", text: tip }];
+      return res;
+    };
+    return register(name, config, wrapped);
+  };
   registerAnimationTools(server);
   registerStudioTools(server);
   if (options.store && options.userId) registerMemoryTools(server, options.store, options.userId);

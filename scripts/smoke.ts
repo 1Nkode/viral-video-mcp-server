@@ -19,6 +19,7 @@ const EXPECTED_TOOLS = [
   "viral_build_edit_plan",
   "viral_compare_experiment",
   "viral_connect_setup",
+  "viral_connection_check",
   "viral_council_calibration",
   "viral_council_convene",
   "viral_council_verdict",
@@ -277,6 +278,14 @@ async function exercise(client: Client, label: string) {
   assert.ok(text(mk).includes("PAS") && text(mk).includes("tasa de gancho"), `${label}: marketing`);
   const ip = await raw("viral_image_prompt", { subject: "una taza de café humeante", purpose: "miniatura", text: "5 TRUCOS" });
   assert.ok(text(ip).includes('"5 TRUCOS"') && text(ip).includes("16:9") && text(ip).includes("Ideogram"), `${label}: image prompt`);
+  const cc0 = await raw("viral_connection_check", { connected: ["viral_get_guide", "ElevenLabs:creative_generate_speech"] });
+  assert.ok(text(cc0).includes("conecta esto primero") && text(cc0).includes("Blender") && text(cc0).includes("ElevenLabs"), `${label}: connection check missing`);
+  const cc1 = await raw("viral_connection_check", { connected: ["editor_render", "Blender__execute_blender_code", "Canva:search"], response_format: "json" });
+  assert.ok(text(cc1).includes('"completo": true'), `${label}: connection check complete`);
+  const cc2 = await raw("viral_connection_check", { device: "solo_movil" });
+  assert.ok(!text(cc2).includes("Editor local") || !text(cc2).includes("Mensaje para el usuario") || text(cc2).includes("Adobe"), `${label}: mobile`);
+  const nb = await raw("viral_image_prompt", { subject: "un perro astronauta", purpose: "personaje" });
+  assert.ok(text(nb).includes("viral_connection_check"), `${label}: nudge`);
   const gw = await raw("viral_get_guide", { topic: "diseno_web" });
   assert.ok(text(gw).includes("stitch.googleapis.com"), `${label}: web guide`);
   const g = await raw("viral_get_guide", { topic: "interoperabilidad" });
